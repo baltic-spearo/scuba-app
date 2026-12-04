@@ -11,11 +11,13 @@ import persistence.Serializer
  * @constructor Initializes the DiverService with the specified [serializerType].
  */
 
-class DiverService(serializerType: Serializer) {
-
+class DiverService(
+    serializerType: Serializer,
+) {
     private val serializer: Serializer = serializerType
     private var diverList = ArrayList<Diver>()
     private var lastId = 0
+
     private fun getId(): Int = lastId++
 
     /**
@@ -41,8 +43,7 @@ class DiverService(serializerType: Serializer) {
      * @param id The ID of the diver to find.
      * @return The matching [Diver], or null if not found.
      */
-    fun findDiverById(id: Int) =
-        diverList.find { it.diverId == id }
+    fun findDiverById(id: Int) = diverList.find { it.diverId == id }
 
     private fun updateLastId() {
         lastId = (diverList.maxOfOrNull { it.diverId } ?: -1) + 1
@@ -54,9 +55,7 @@ class DiverService(serializerType: Serializer) {
      * @param id The ID of the diver to delete.
      * @return true if the diver was deleted, false otherwise.
      */
-    fun deleteDiver(id: Int) =
-        diverList.removeIf { it.diverId == id }
-
+    fun deleteDiver(id: Int) = diverList.removeIf { it.diverId == id }
 
     /**
      * Updates an existing diver while preserving their original ID.
@@ -65,7 +64,10 @@ class DiverService(serializerType: Serializer) {
      * @param updated The [Diver] containing the updated details.
      * @return true if the diver was updated, false otherwise.
      */
-    fun updateDiver(id: Int, updated: Diver): Boolean {
+    fun updateDiver(
+        id: Int,
+        updated: Diver,
+    ): Boolean {
         val index = diverList.indexOfFirst { it.diverId == id }
 
         if (index != -1) {
@@ -111,9 +113,10 @@ class DiverService(serializerType: Serializer) {
             it.fullName.contains(name, ignoreCase = true)
         }
 
-    private fun matchesCertification(diver: Diver, certification: String) =
-        diver.certification.equals(certification, ignoreCase = true)
-
+    private fun matchesCertification(
+        diver: Diver,
+        certification: String,
+    ) = diver.certification.equals(certification, ignoreCase = true)
 
     /**
      * Filters divers by certification, ignoring case.
@@ -160,6 +163,5 @@ class DiverService(serializerType: Serializer) {
      *
      * @return The number of experienced divers.
      */
-    fun numberOfExperiencedDivers() =
-        diverList.count { it.previousDives >= 100 }
+    fun numberOfExperiencedDivers() = diverList.count { it.previousDives >= 100 }
 }

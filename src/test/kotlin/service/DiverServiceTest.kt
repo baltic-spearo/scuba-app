@@ -1,18 +1,20 @@
 package service
 
-import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.Assertions.*
+import model.Diver
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
-import model.Diver
+import org.junit.jupiter.api.Test
+import persistence.JSONSerializer
 import persistence.XMLSerializer
 import java.io.File
 import java.time.LocalDate
-import persistence.JSONSerializer
 
 class DiverServiceTest {
-
     private lateinit var diver1: Diver
     private lateinit var diver2: Diver
     private lateinit var diver3: Diver
@@ -23,29 +25,66 @@ class DiverServiceTest {
 
     @BeforeEach
     fun setUp() {
-        diver1 = Diver(0, "John Smith", LocalDate.of(2000, 5, 10),
-            "john@example.com", "Open Water", 25)
+        diver1 =
+            Diver(
+                0,
+                "John Smith",
+                LocalDate.of(2000, 5, 10),
+                "john@example.com",
+                "Open Water",
+                25,
+            )
 
-        diver2 = Diver(0, "Sarah Jones", LocalDate.of(1998, 8, 15),
-            "sarah@example.com", "Advanced Open Water", 100)
+        diver2 =
+            Diver(
+                0,
+                "Sarah Jones",
+                LocalDate.of(1998, 8, 15),
+                "sarah@example.com",
+                "Advanced Open Water",
+                100,
+            )
 
-        diver3 = Diver(0, "Mark Brown", LocalDate.of(1995, 3, 20),
-            "mark@example.com", "Open Water", 99)
+        diver3 =
+            Diver(
+                0,
+                "Mark Brown",
+                LocalDate.of(1995, 3, 20),
+                "mark@example.com",
+                "Open Water",
+                99,
+            )
 
-        diver4 = Diver(0, "Emma Wilson", LocalDate.of(2001, 7, 12),
-            "emma@example.com", "Rescue Diver", 101)
+        diver4 =
+            Diver(
+                0,
+                "Emma Wilson",
+                LocalDate.of(2001, 7, 12),
+                "emma@example.com",
+                "Rescue Diver",
+                101,
+            )
 
         // For use in tests - not added to populated list in setUp
-        diver5 = Diver(0, "David Green", LocalDate.of(1999, 11, 5),
-            "david@example.com", "Open Water", 50)
+        diver5 =
+            Diver(
+                0,
+                "David Green",
+                LocalDate.of(1999, 11, 5),
+                "david@example.com",
+                "Open Water",
+                50,
+            )
 
-        emptyDiverService = DiverService(
-            XMLSerializer(File("test-empty-divers.xml"))
-        )
+        emptyDiverService =
+            DiverService(
+                XMLSerializer(File("test-empty-divers.xml")),
+            )
 
-        populatedDiverService = DiverService(
-            XMLSerializer(File("test-populated-divers.xml"))
-        )
+        populatedDiverService =
+            DiverService(
+                XMLSerializer(File("test-populated-divers.xml")),
+            )
 
         listOf(diver1, diver2, diver3, diver4).forEach {
             populatedDiverService.addDiver(it)
@@ -57,12 +96,10 @@ class DiverServiceTest {
         println("Test completed")
     }
 
-    private fun sampleUpdatedDiver() =
-        diver1.copy(fullName = "Updated Name")
+    private fun sampleUpdatedDiver() = diver1.copy(fullName = "Updated Name")
 
     @Nested
     inner class AddDivers {
-
         @Test
         fun `add diver to an empty service increases size correctly`() {
             assertEquals(0, emptyDiverService.getDivers().size)
@@ -94,7 +131,7 @@ class DiverServiceTest {
         fun `ensure diver ids remain unique after multiple inserts`() {
             assertEquals(
                 listOf(0, 1, 2, 3),
-                populatedDiverService.getDivers().map { it.diverId }
+                populatedDiverService.getDivers().map { it.diverId },
             )
 
             populatedDiverService.addDiver(diver5)
@@ -104,7 +141,6 @@ class DiverServiceTest {
 
     @Nested
     inner class GetDivers {
-
         @Test
         fun `getDivers returns an empty list when service is empty`() {
             assertTrue(emptyDiverService.getDivers().isEmpty())
@@ -119,7 +155,6 @@ class DiverServiceTest {
 
     @Nested
     inner class DeleteDivers {
-
         @Test
         fun `deleting a diver from a populated service decreases size correctly`() {
             assertEquals(4, populatedDiverService.getDivers().size)
@@ -155,7 +190,7 @@ class DiverServiceTest {
 
             assertEquals(
                 listOf(0, 1, 2),
-                populatedDiverService.getDivers().map { it.diverId }
+                populatedDiverService.getDivers().map { it.diverId },
             )
         }
 
@@ -233,12 +268,12 @@ class DiverServiceTest {
 
     @Nested
     inner class SearchDivers {
-
         @Test
         fun `searching by name returns matching divers`() {
             val divers = populatedDiverService.searchDiversByName("John")
             assertEquals(1, divers.size)
         }
+
         @Test
         fun `searching by name is case insensitive`() {
             val divers = populatedDiverService.searchDiversByName("john")
@@ -266,7 +301,6 @@ class DiverServiceTest {
 
     @Nested
     inner class FilterDiversByCertification {
-
         @Test
         fun `filtering by certification returns matching divers`() {
             val divers = populatedDiverService.filterDiversByCertification("Open Water")
@@ -327,7 +361,6 @@ class DiverServiceTest {
 
     @Nested
     inner class DiverStatistics {
-
         @Test
         fun `numberOfDivers returns zero when service is empty`() {
             assertEquals(0, emptyDiverService.numberOfDivers())
@@ -358,7 +391,6 @@ class DiverServiceTest {
             assertEquals(0, emptyDiverService.numberOfDiversByCertification("Open Water"))
         }
 
-
         @Test
         fun `numberOfExperiencedDivers returns correct count`() {
             assertEquals(2, populatedDiverService.numberOfExperiencedDivers())
@@ -378,7 +410,6 @@ class DiverServiceTest {
 
     @Nested
     inner class JSONPersistence {
-
         @Test
         fun `saving and loading divers using JSON restores correct data`() {
             val file = File("test-divers.json")
@@ -400,7 +431,6 @@ class DiverServiceTest {
 
     @Nested
     inner class XMLPersistence {
-
         @Test
         fun `saving and loading divers using XML restores correct data`() {
             val file = File("test-divers.xml")
@@ -421,7 +451,6 @@ class DiverServiceTest {
 
     @Nested
     inner class ReplaceDivers {
-
         @Test
         fun `replacing divers updates the list correctly`() {
             val newDivers = listOf(diver5)

@@ -15,19 +15,22 @@ import persistence.Serializer
 class DiverDiveService(
     private val diverService: DiverService,
     private val loggedDiveService: LoggedDiveService,
-    private val serializer: Serializer
+    private val serializer: Serializer,
 ) {
-
     private var diverDiveList = ArrayList<DiverDive>()
 
-    private fun validRelationshipIds(diverId: Int, diveId: Int) =
-        diverService.findDiverById(diverId) != null &&
-                loggedDiveService.findDiveById(diveId) != null
+    private fun validRelationshipIds(
+        diverId: Int,
+        diveId: Int,
+    ) = diverService.findDiverById(diverId) != null &&
+        loggedDiveService.findDiveById(diveId) != null
 
-    private fun relationshipExists(diverId: Int, diveId: Int) =
-        diverDiveList.any {
-            it.diverId == diverId && it.diveId == diveId
-        }
+    private fun relationshipExists(
+        diverId: Int,
+        diveId: Int,
+    ) = diverDiveList.any {
+        it.diverId == diverId && it.diveId == diveId
+    }
 
     /**
      * Assigns a diver to a dive if both records exist and the relationship is unique.
@@ -36,7 +39,10 @@ class DiverDiveService(
      * @param diveId The ID of the dive.
      * @return true if the relationship was added, false otherwise.
      */
-    fun addDiverToDive(diverId: Int, diveId: Int): Boolean {
+    fun addDiverToDive(
+        diverId: Int,
+        diveId: Int,
+    ): Boolean {
         if (!validRelationshipIds(diverId, diveId)) return false
 
         if (relationshipExists(diverId, diveId)) return false
@@ -51,10 +57,12 @@ class DiverDiveService(
      * @param diveId The ID of the dive.
      * @return true if the relationship was removed, false otherwise.
      */
-    fun removeDiverFromDive(diverId: Int, diveId: Int) =
-            diverDiveList.removeIf {
-            it.diverId == diverId && it.diveId == diveId
-        }
+    fun removeDiverFromDive(
+        diverId: Int,
+        diveId: Int,
+    ) = diverDiveList.removeIf {
+        it.diverId == diverId && it.diveId == diveId
+    }
 
     /**
      * Updates an existing relationship while validating the new IDs
@@ -67,10 +75,16 @@ class DiverDiveService(
      * @return true if the update succeeds or the valid relationship is unchanged,
      * false otherwise.
      */
-    fun updateRelationship(diverId: Int, diveId: Int, newDiverId: Int, newDiveId: Int): Boolean {
-        val index = diverDiveList.indexOfFirst {
-            it.diverId == diverId && it.diveId == diveId
-        }
+    fun updateRelationship(
+        diverId: Int,
+        diveId: Int,
+        newDiverId: Int,
+        newDiveId: Int,
+    ): Boolean {
+        val index =
+            diverDiveList.indexOfFirst {
+                it.diverId == diverId && it.diveId == diveId
+            }
 
         if (index == -1) return false
 
@@ -90,8 +104,7 @@ class DiverDiveService(
      * @param diverId The ID of the diver.
      * @return true if any relationships were removed, false otherwise.
      */
-    fun removeRelationshipsByDiver(diverId: Int) =
-         diverDiveList.removeIf { it.diverId == diverId }
+    fun removeRelationshipsByDiver(diverId: Int) = diverDiveList.removeIf { it.diverId == diverId }
 
     /**
      * Removes all relationships associated with a specified dive.
@@ -99,8 +112,7 @@ class DiverDiveService(
      * @param diveId The ID of the dive.
      * @return true if any relationships were removed, false otherwise.
      */
-    fun removeRelationshipsByDive(diveId: Int) =
-        diverDiveList.removeIf { it.diveId == diveId }
+    fun removeRelationshipsByDive(diveId: Int) = diverDiveList.removeIf { it.diveId == diveId }
 
     /**
      * Retrieves all relationships associated with a specified diver.
@@ -108,8 +120,7 @@ class DiverDiveService(
      * @param diverId The ID of the diver.
      * @return A list of matching [DiverDive] relationships.
      */
-    fun getDivesByDiver(diverId: Int) =
-        diverDiveList.filter { it.diverId == diverId }
+    fun getDivesByDiver(diverId: Int) = diverDiveList.filter { it.diverId == diverId }
 
     /**
      * Retrieves all relationships associated with a specified dive.
@@ -117,8 +128,7 @@ class DiverDiveService(
      * @param diveId The ID of the dive.
      * @return A list of matching [DiverDive] relationships.
      */
-    fun getDiversByDive(diveId: Int) =
-        diverDiveList.filter { it.diveId == diveId }
+    fun getDiversByDive(diveId: Int) = diverDiveList.filter { it.diveId == diveId }
 
     /**
      * Saves the current list of relationships to persistent storage.
@@ -134,9 +144,11 @@ class DiverDiveService(
     fun load() {
         val array = serializer.read(Array<DiverDive>::class.java)
 
-        val validRelationships = array.filter {
-            validRelationshipIds(it.diverId, it.diveId)
-        }.distinctBy { it.diverId to it.diveId }
+        val validRelationships =
+            array
+                .filter {
+                    validRelationshipIds(it.diverId, it.diveId)
+                }.distinctBy { it.diverId to it.diveId }
 
         diverDiveList = ArrayList(validRelationships)
     }
@@ -161,5 +173,4 @@ class DiverDiveService(
      * @return A list of all [DiverDive] relationships.
      */
     fun getRelationships(): List<DiverDive> = diverDiveList
-
 }

@@ -17,5 +17,5 @@ data class Diver(
     var dob: LocalDate = LocalDate.now(),
     var email: String = "",
     var certification: String = "",
-    var previousDives: Int = 0
+    var previousDives: Int = 0,
 )

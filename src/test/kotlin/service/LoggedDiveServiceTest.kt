@@ -1,53 +1,63 @@
 
 package service
 
-import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.Nested
-import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.Assertions.*
 import model.LoggedDive
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Nested
+import org.junit.jupiter.api.Test
 import persistence.JSONSerializer
 import persistence.XMLSerializer
 import java.io.File
 import java.time.LocalDate
 
 class LoggedDiveServiceTest {
-
     private lateinit var dive1: LoggedDive
     private lateinit var emptyDiveService: LoggedDiveService
     private lateinit var populatedDiveService: LoggedDiveService
 
     @BeforeEach
     fun setUp() {
-        dive1 = LoggedDive(
-            0, "Blue Hole", LocalDate.of(2026, 6, 15),
-            18.5, 45, 22.0, 15, "Recreational", "Good visibility"
-        )
+        dive1 =
+            LoggedDive(
+                0,
+                "Blue Hole",
+                LocalDate.of(2026, 6, 15),
+                18.5,
+                45,
+                22.0,
+                15,
+                "Recreational",
+                "Good visibility",
+            )
 
-        emptyDiveService = LoggedDiveService(
-            XMLSerializer(File("test-empty-dives.xml"))
-        )
+        emptyDiveService =
+            LoggedDiveService(
+                XMLSerializer(File("test-empty-dives.xml")),
+            )
 
-        populatedDiveService = LoggedDiveService(
-            XMLSerializer(File("test-dives.xml"))
-        )
+        populatedDiveService =
+            LoggedDiveService(
+                XMLSerializer(File("test-dives.xml")),
+            )
 
         populatedDiveService.addDive(dive1)
     }
 
-    private fun sampleUpdatedDive() =
-        dive1.copy(location = "New Location")
+    private fun sampleUpdatedDive() = dive1.copy(location = "New Location")
 
     private fun sampleSecondDive() =
         dive1.copy(
             maxDepth = 25.5,
             duration = 55,
-            waterTemperature = 18.0
+            waterTemperature = 18.0,
         )
 
     @Nested
     inner class XMLPersistence {
-
         @Test
         fun `saving and loading an empty collection in XML doesn't crash app`() {
             val file = File("test-empty-dives.xml")
@@ -99,12 +109,10 @@ class LoggedDiveServiceTest {
 
             file.delete()
         }
-
     }
 
     @Nested
     inner class JSONPersistence {
-
         @Test
         fun `saving and loading dives using JSON restores correct data`() {
             val file = File("test-dives.json")
@@ -163,7 +171,6 @@ class LoggedDiveServiceTest {
 
     @Nested
     inner class AddDives {
-
         @Test
         fun `add dive to an empty service increases size correctly`() {
             assertEquals(0, emptyDiveService.getDives().size)
@@ -189,7 +196,6 @@ class LoggedDiveServiceTest {
 
     @Nested
     inner class GetDives {
-
         @Test
         fun `getDives returns an empty list when service is empty`() {
             assertTrue(emptyDiveService.getDives().isEmpty())
@@ -203,7 +209,6 @@ class LoggedDiveServiceTest {
 
     @Nested
     inner class DeleteDives {
-
         @Test
         fun `deleting an existing dive returns true`() {
             assertTrue(populatedDiveService.deleteDive(dive1.diveId))
@@ -228,7 +233,6 @@ class LoggedDiveServiceTest {
 
     @Nested
     inner class FindDives {
-
         @Test
         fun `finding an existing dive returns the correct dive`() {
             val dive = populatedDiveService.findDiveById(dive1.diveId)
@@ -248,7 +252,6 @@ class LoggedDiveServiceTest {
 
     @Nested
     inner class UpdateDives {
-
         @Test
         fun `updating an existing dive returns true`() {
             val updatedDive = sampleUpdatedDive()
@@ -281,7 +284,6 @@ class LoggedDiveServiceTest {
 
     @Nested
     inner class ArchiveDives {
-
         @Test
         fun `archiving an active dive returns true`() {
             assertTrue(populatedDiveService.archiveDive(dive1.diveId))
@@ -315,7 +317,6 @@ class LoggedDiveServiceTest {
 
     @Nested
     inner class CountDives {
-
         @Test
         fun `counting an empty dive collection returns zero`() {
             assertEquals(0, emptyDiveService.numberOfDives())
@@ -368,7 +369,6 @@ class LoggedDiveServiceTest {
 
     @Nested
     inner class DiveAnalytics {
-
         @Test
         fun `analytics return zero for an empty collection`() {
             assertEquals(0.0, emptyDiveService.averageDiveDepth())
@@ -425,5 +425,4 @@ class LoggedDiveServiceTest {
             assertEquals(18.0, populatedDiveService.averageWaterTemperature())
         }
     }
-
 }

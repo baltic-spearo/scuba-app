@@ -3,7 +3,11 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.ResolverStyle
 
-private fun readValidatedText(prompt: String, errorMessage: String, validator: (String) -> Boolean): String {
+private fun readValidatedText(
+    prompt: String,
+    errorMessage: String,
+    validator: (String) -> Boolean,
+): String {
     while (true) {
         print(prompt)
         val value = readln().trim()
@@ -17,11 +21,16 @@ private fun readValidatedText(prompt: String, errorMessage: String, validator: (
 }
 
 private fun isValidAlphabeticText(value: String) =
-    value.isNotEmpty() && value.all {
-        it.isLetter() || it.isWhitespace()
-    }
+    value.isNotEmpty() &&
+        value.all {
+            it.isLetter() || it.isWhitespace()
+        }
 
-private fun readValidatedDouble(prompt: String, errorMessage: String, validator: (Double) -> Boolean): Double {
+private fun readValidatedDouble(
+    prompt: String,
+    errorMessage: String,
+    validator: (Double) -> Boolean,
+): Double {
     while (true) {
         print(prompt)
         val value = readln().trim().toDoubleOrNull()
@@ -60,7 +69,10 @@ fun readNextInt(prompt: String = ""): Int {
  * @param minimum The minimum accepted value.
  * @return A valid integer meeting the minimum requirement.
  */
-fun readNextPositiveInt(prompt: String = "", minimum:Int = 0): Int {
+fun readNextPositiveInt(
+    prompt: String = "",
+    minimum: Int = 0,
+): Int {
     while (true) {
         val value = readNextInt(prompt)
 
@@ -79,17 +91,20 @@ fun readNextPositiveInt(prompt: String = "", minimum:Int = 0): Int {
  * @return A valid [LocalDate].
  */
 fun readNextDate(prompt: String = ""): LocalDate {
-    val formatter = DateTimeFormatter.ofPattern("dd/MM/uuuu")
-        .withResolverStyle(ResolverStyle.STRICT)
+    val formatter =
+        DateTimeFormatter
+            .ofPattern("dd/MM/uuuu")
+            .withResolverStyle(ResolverStyle.STRICT)
 
     while (true) {
         print(prompt)
 
-        val dob = try {
-            LocalDate.parse(readln(), formatter)
-        } catch (_: Exception) {
-            null
-        }
+        val dob =
+            try {
+                LocalDate.parse(readln(), formatter)
+            } catch (_: Exception) {
+                null
+            }
 
         if (dob != null && !dob.isAfter(LocalDate.now())) {
             return dob
@@ -119,7 +134,7 @@ fun readNextName(prompt: String = "") =
 fun readNextEmail(prompt: String = "") =
     readValidatedText(prompt, "Please enter a valid email address.") {
         it.matches(Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"))
-}
+    }
 
 /**
  * Reads a non-empty certification containing only letters and whitespace.
@@ -152,7 +167,7 @@ fun readNextRequiredText(prompt: String = "") =
 fun readNextPositiveDouble(prompt: String = "") =
     readValidatedDouble(
         prompt,
-        "Please enter a valid number greater than 0."
+        "Please enter a valid number greater than 0.",
     ) {
         it > 0
     }
@@ -166,7 +181,7 @@ fun readNextPositiveDouble(prompt: String = "") =
 fun readNextWaterTemperature(prompt: String = "") =
     readValidatedDouble(
         prompt,
-        "Please enter a temperature between -2 and 50°C."
+        "Please enter a temperature between -2 and 50°C.",
     ) {
         it in -2.0..50.0
     }

@@ -11,7 +11,9 @@ import persistence.Serializer
  * @property serializer A serializer instance for reading and writing dives.
  * @constructor Initializes the LoggedDiveService with the specified [serializerType].
  */
-class LoggedDiveService (serializerType: Serializer) {
+class LoggedDiveService(
+    serializerType: Serializer,
+) {
     private val serializer: Serializer = serializerType
     private var diveList = ArrayList<LoggedDive>()
     private var lastId = 0
@@ -35,7 +37,7 @@ class LoggedDiveService (serializerType: Serializer) {
      *
      * @return A list of all logged dives.
      */
-    fun getDives(): List<LoggedDive> =  diveList
+    fun getDives(): List<LoggedDive> = diveList
 
     /**
      * Finds a dive using its unique ID.
@@ -43,8 +45,7 @@ class LoggedDiveService (serializerType: Serializer) {
      * @param id The ID of the dive to find.
      * @return The matching [LoggedDive], or null if not found.
      */
-    fun findDiveById(id: Int)=
-        diveList.find { it.diveId == id }
+    fun findDiveById(id: Int) = diveList.find { it.diveId == id }
 
     /**
      * Deletes a dive using its unique ID.
@@ -52,8 +53,7 @@ class LoggedDiveService (serializerType: Serializer) {
      * @param id The ID of the dive to delete.
      * @return true if the dive was deleted, false otherwise.
      */
-    fun deleteDive(id: Int) =
-        diveList.removeIf { it.diveId == id }
+    fun deleteDive(id: Int) = diveList.removeIf { it.diveId == id }
 
     /**
      * Updates an existing dive while preserving its ID and archived status.
@@ -62,7 +62,10 @@ class LoggedDiveService (serializerType: Serializer) {
      * @param updatedDive The dive containing the updated details.
      * @return true if the dive was updated, false otherwise.
      */
-    fun updateDive(id: Int, updatedDive: LoggedDive): Boolean {
+    fun updateDive(
+        id: Int,
+        updatedDive: LoggedDive,
+    ): Boolean {
         val foundDive = findDiveById(id)
 
         if (foundDive != null) {
@@ -115,23 +118,21 @@ class LoggedDiveService (serializerType: Serializer) {
      *
      * @return The total number of dives.
      */
-    fun numberOfDives() =  diveList.size
+    fun numberOfDives() = diveList.size
 
     /**
      * Counts all active dives.
      *
      * @return The number of dives that are not archived.
      */
-    fun numberOfActiveDives() =
-        diveList.count { !it.isArchived }
+    fun numberOfActiveDives() = diveList.count { !it.isArchived }
 
     /**
      * Counts all archived dives.
      *
      * @return The number of archived dives.
      */
-    fun numberOfArchivedDives() =
-        diveList.count { it.isArchived }
+    fun numberOfArchivedDives() = diveList.count { it.isArchived }
 
     /**
      * Archives an existing active dive.
@@ -151,46 +152,44 @@ class LoggedDiveService (serializerType: Serializer) {
     }
 
     private fun averageDiveValue(selector: (LoggedDive) -> Double) =
-        if (diveList.isEmpty()) 0.0
-        else diveList.map(selector).average()
+        if (diveList.isEmpty()) {
+            0.0
+        } else {
+            diveList.map(selector).average()
+        }
 
     /**
      * Calculates the average depth across all logged dives.
      *
      * @return The average depth in metres, or 0.0 if no dives exist.
      */
-    fun averageDiveDepth() =
-        averageDiveValue { it.maxDepth }
+    fun averageDiveDepth() = averageDiveValue { it.maxDepth }
 
     /**
      * Finds the maximum recorded dive depth.
      *
      * @return The maximum depth in metres, or 0.0 if no dives exist.
      */
-    fun maximumDiveDepth() =
-        diveList.maxOfOrNull { it.maxDepth } ?: 0.0
+    fun maximumDiveDepth() = diveList.maxOfOrNull { it.maxDepth } ?: 0.0
 
     /**
      * Calculates the average duration across all logged dives.
      *
      * @return The average duration in minutes, or 0.0 if no dives exist.
      */
-    fun averageDiveDuration() =
-        averageDiveValue { it.duration.toDouble() }
+    fun averageDiveDuration() = averageDiveValue { it.duration.toDouble() }
 
     /**
      * Calculates the combined duration of all logged dives.
      *
      * @return The total underwater time in minutes.
      */
-    fun totalUnderwaterTime() =
-        diveList.sumOf { it.duration }
+    fun totalUnderwaterTime() = diveList.sumOf { it.duration }
 
     /**
      * Calculates the average water temperature across all logged dives.
      *
      * @return The average temperature in Celsius, or 0.0 if no dives exist.
      */
-    fun averageWaterTemperature() =
-        averageDiveValue { it.waterTemperature }
+    fun averageWaterTemperature() = averageDiveValue { it.waterTemperature }
 }

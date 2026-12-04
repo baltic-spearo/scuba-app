@@ -25,5 +25,5 @@ data class LoggedDive(
     var visibility: Int = 0,
     var diveType: String = "",
     var notes: String = "",
-    var isArchived: Boolean = false
+    var isArchived: Boolean = false,
 )

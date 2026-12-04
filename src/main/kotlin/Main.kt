@@ -1,37 +1,53 @@
-import java.time.format.DateTimeFormatter
 import io.github.oshai.kotlinlogging.KotlinLogging
-import service.DiverService
-import service.LoggedDiveService
-import service.DiverDiveService
-import service.CombinedPersistenceService
 import model.Diver
 import model.LoggedDive
-import utils.readNextInt
-import utils.readNextPositiveInt
-import utils.readNextDate
-import utils.readNextName
-import utils.readNextEmail
-import utils.readNextCertification
 import persistence.JSONSerializer
 import persistence.XMLSerializer
-import java.io.File
-import utils.readNextRequiredText
+import service.CombinedPersistenceService
+import service.DiverDiveService
+import service.DiverService
+import service.LoggedDiveService
+import utils.readNextCertification
+import utils.readNextDate
+import utils.readNextEmail
+import utils.readNextInt
+import utils.readNextName
 import utils.readNextPositiveDouble
+import utils.readNextPositiveInt
+import utils.readNextRequiredText
 import utils.readNextWaterTemperature
+import java.io.File
+import java.time.format.DateTimeFormatter
 
 private val logger = KotlinLogging.logger {}
 private val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 val diverService = DiverService(JSONSerializer(File("divers.json")))
 val loggedDiveService = LoggedDiveService(JSONSerializer(File("dives.json")))
 val diverDiveService = DiverDiveService(diverService, loggedDiveService, JSONSerializer(File("diverdives.json")))
-val jsonPersistence = CombinedPersistenceService(diverService, loggedDiveService, diverDiveService, JSONSerializer(File("divers.json")), JSONSerializer(File("dives.json")), JSONSerializer(File("diverdives.json")))
-val xmlPersistence = CombinedPersistenceService(diverService, loggedDiveService, diverDiveService, XMLSerializer(File("divers.xml")), XMLSerializer(File("dives.xml")), XMLSerializer(File("diverdives.xml")))
+val jsonPersistence =
+    CombinedPersistenceService(
+        diverService,
+        loggedDiveService,
+        diverDiveService,
+        JSONSerializer(File("divers.json")),
+        JSONSerializer(File("dives.json")),
+        JSONSerializer(File("diverdives.json")),
+    )
+val xmlPersistence =
+    CombinedPersistenceService(
+        diverService,
+        loggedDiveService,
+        diverDiveService,
+        XMLSerializer(File("divers.xml")),
+        XMLSerializer(File("dives.xml")),
+        XMLSerializer(File("diverdives.xml")),
+    )
 
 /**
  * Entry point of the Scuba Dive Log application.
  * Starts the application and displays the main menu.
  */
-fun main(){
+fun main() {
     logger.info { "Scuba Dive Log App Started" }
     runMenu()
 }
@@ -42,7 +58,8 @@ fun main(){
  * @return The selected menu option.
  */
 fun mainMenu(): Int {
-    println("""
+    println(
+        """
         ┌────────────────────────────────────┐
         │           SCUBA DIVE LOG           │
         ├────────────────────────────────────┤
@@ -55,7 +72,8 @@ fun mainMenu(): Int {
         ├────────────────────────────────────┤
         │  0) Exit                           │
         └────────────────────────────────────┘
-    """.trimIndent())
+        """.trimIndent(),
+    )
 
     return readMenuOption(6)
 }
@@ -63,7 +81,7 @@ fun mainMenu(): Int {
 /**
  * Handles main menu navigation until the user exits the application.
  */
-fun runMenu (){
+fun runMenu() {
     var input: Int
 
     do {
@@ -107,7 +125,11 @@ fun readMenuOption(maxOption: Int): Int {
  * @param maxOption The highest accepted menu option.
  * @param action The function executed for the selected option.
  */
-private fun runSubMenu(menu: String, maxOption: Int, action: (Int) -> Unit) {
+private fun runSubMenu(
+    menu: String,
+    maxOption: Int,
+    action: (Int) -> Unit,
+) {
     do {
         println(menu)
         val option = readMenuOption(maxOption)
@@ -121,48 +143,47 @@ private fun runSubMenu(menu: String, maxOption: Int, action: (Int) -> Unit) {
 fun diverMenu() {
     runSubMenu(
         """
-            ┌────────────────────────────────────┐
-            │          DIVER MANAGEMENT          │
-            ├────────────────────────────────────┤
-            │  1) Add Diver                      │
-            │  2) Display All Divers             │
-            │  3) Update Diver                   │
-            │  4) Delete Diver                   │
-            │  5) Find Diver by ID               │
-            ├────────────────────────────────────┤
-            │  0) Back to Main Menu              │
-            └────────────────────────────────────┘
+        ┌────────────────────────────────────┐
+        │          DIVER MANAGEMENT          │
+        ├────────────────────────────────────┤
+        │  1) Add Diver                      │
+        │  2) Display All Divers             │
+        │  3) Update Diver                   │
+        │  4) Delete Diver                   │
+        │  5) Find Diver by ID               │
+        ├────────────────────────────────────┤
+        │  0) Back to Main Menu              │
+        └────────────────────────────────────┘
         """.trimIndent(),
-        5
-        ) { option ->
-            when (option) {
-                1 -> addDiver()
-                2 -> displayDiver()
-                3 -> updateDiver()
-                4 -> deleteDiver()
-                5 -> findDiverById()
-            }
+        5,
+    ) { option ->
+        when (option) {
+            1 -> addDiver()
+            2 -> displayDiver()
+            3 -> updateDiver()
+            4 -> deleteDiver()
+            5 -> findDiverById()
+        }
     }
 }
 
 fun diveMenu() {
     runSubMenu(
         """
-            ┌────────────────────────────────────┐
-            │          DIVE MANAGEMENT           │
-            ├────────────────────────────────────┤
-            │  1) Add Dive                       │
-            │  2) Display All Dives              │
-            │  3) Update Dive                    │
-            │  4) Delete Dive                    │
-            │  5) Find Dive by ID                │
-            │  6) Archive Dive                   │
-            ├────────────────────────────────────┤
-            │  0) Back to Main Menu              │
-            └────────────────────────────────────┘
+        ┌────────────────────────────────────┐
+        │          DIVE MANAGEMENT           │
+        ├────────────────────────────────────┤
+        │  1) Add Dive                       │
+        │  2) Display All Dives              │
+        │  3) Update Dive                    │
+        │  4) Delete Dive                    │
+        │  5) Find Dive by ID                │
+        │  6) Archive Dive                   │
+        ├────────────────────────────────────┤
+        │  0) Back to Main Menu              │
+        └────────────────────────────────────┘
         """.trimIndent(),
-
-        6
+        6,
     ) { option ->
         when (option) {
             1 -> addDive()
@@ -178,20 +199,19 @@ fun diveMenu() {
 fun relationshipMenu() {
     runSubMenu(
         """
-            ┌────────────────────────────────────┐
-            │      RELATIONSHIP MANAGEMENT       │
-            ├────────────────────────────────────┤
-            │  1) Assign Diver to Dive           │
-            │  2) Remove Diver from Dive         │
-            │  3) Display Divers by Dive         │
-            │  4) Display Dives by Diver         │
-            │  5) Update Relationship            │
-            ├────────────────────────────────────┤
-            │  0) Back to Main Menu              │
-            └────────────────────────────────────┘
+        ┌────────────────────────────────────┐
+        │      RELATIONSHIP MANAGEMENT       │
+        ├────────────────────────────────────┤
+        │  1) Assign Diver to Dive           │
+        │  2) Remove Diver from Dive         │
+        │  3) Display Divers by Dive         │
+        │  4) Display Dives by Diver         │
+        │  5) Update Relationship            │
+        ├────────────────────────────────────┤
+        │  0) Back to Main Menu              │
+        └────────────────────────────────────┘
         """.trimIndent(),
-
-        5
+        5,
     ) { option ->
         when (option) {
             1 -> assignDiverToDive()
@@ -206,18 +226,17 @@ fun relationshipMenu() {
 fun searchMenu() {
     runSubMenu(
         """
-            ┌────────────────────────────────────┐
-            │         SEARCH AND FILTER          │
-            ├────────────────────────────────────┤
-            │  1) Search Divers by Name          │
-            │  2) Filter by Certification        │
-            │  3) Filter by Previous Dives       │
-            ├────────────────────────────────────┤
-            │  0) Back to Main Menu              │
-            └────────────────────────────────────┘
+        ┌────────────────────────────────────┐
+        │         SEARCH AND FILTER          │
+        ├────────────────────────────────────┤
+        │  1) Search Divers by Name          │
+        │  2) Filter by Certification        │
+        │  3) Filter by Previous Dives       │
+        ├────────────────────────────────────┤
+        │  0) Back to Main Menu              │
+        └────────────────────────────────────┘
         """.trimIndent(),
-
-        3
+        3,
     ) { option ->
         when (option) {
             1 -> searchDiversByName()
@@ -230,17 +249,16 @@ fun searchMenu() {
 fun reportsMenu() {
     runSubMenu(
         """
-            ┌────────────────────────────────────┐
-            │       REPORTS AND ANALYTICS        │
-            ├────────────────────────────────────┤
-            │  1) Display Diver Statistics       │
-            │  2) Display Dive Analytics         │
-            ├────────────────────────────────────┤
-            │  0) Back to Main Menu              │
-            └────────────────────────────────────┘
+        ┌────────────────────────────────────┐
+        │       REPORTS AND ANALYTICS        │
+        ├────────────────────────────────────┤
+        │  1) Display Diver Statistics       │
+        │  2) Display Dive Analytics         │
+        ├────────────────────────────────────┤
+        │  0) Back to Main Menu              │
+        └────────────────────────────────────┘
         """.trimIndent(),
-
-        2
+        2,
     ) { option ->
         when (option) {
             1 -> displayDiverStatistics()
@@ -249,23 +267,21 @@ fun reportsMenu() {
     }
 }
 
-
 fun persistenceMenu() {
     runSubMenu(
         """
-            ┌────────────────────────────────────┐
-            │            PERSISTENCE             │
-            ├────────────────────────────────────┤
-            │  1) Save All Data                  │
-            │  2) Load All Data                  │
-            │  3) Export All Data to XML         │
-            │  4) Import All Data from XML       │
-            ├────────────────────────────────────┤
-            │  0) Back to Main Menu              │
-            └────────────────────────────────────┘
+        ┌────────────────────────────────────┐
+        │            PERSISTENCE             │
+        ├────────────────────────────────────┤
+        │  1) Save All Data                  │
+        │  2) Load All Data                  │
+        │  3) Export All Data to XML         │
+        │  4) Import All Data from XML       │
+        ├────────────────────────────────────┤
+        │  0) Back to Main Menu              │
+        └────────────────────────────────────┘
         """.trimIndent(),
-
-        4
+        4,
     ) { option ->
         when (option) {
             1 -> runPersistence { jsonPersistence.saveAll() }
@@ -276,7 +292,7 @@ fun persistenceMenu() {
     }
 }
 
-fun addDiver(){
+fun addDiver() {
     val diver = readDiverDetails(0)
 
     diverService.addDiver(diver)
@@ -285,10 +301,9 @@ fun addDiver(){
     println()
 }
 
-fun displayDiver() =
-    displayResults(diverService.getDivers())
+fun displayDiver() = displayResults(diverService.getDivers())
 
-fun findDiverById(){
+fun findDiverById() {
     val id = readNextInt("Enter Diver ID: ")
     val diver = diverService.findDiverById(id)
 
@@ -330,7 +345,7 @@ fun updateDiver() {
         4) Certification
         5) Previous Dives
         0) Cancel
-    """.trimIndent()
+        """.trimIndent(),
     )
 
     val choice = readNextInt("Enter choice: ")
@@ -442,7 +457,6 @@ fun addDive() {
     println()
 }
 
-
 /**
  * Reads and validates logged dive details from the console.
  *
@@ -453,7 +467,7 @@ fun readDiveDetails(id: Int): LoggedDive {
     val location = readNextRequiredText("Dive Location: ")
     val diveDate = readNextDate("Dive Date (DD/MM/YYYY): ")
     val maxDepth = readNextPositiveDouble("Maximum Depth (metres): ")
-    val duration = readNextPositiveInt("Duration (minutes): " ,1)
+    val duration = readNextPositiveInt("Duration (minutes): ", 1)
     val waterTemperature = readNextWaterTemperature("Water Temperature (°C): ")
     val visibility = readNextPositiveInt("Visibility (metres): ")
     val diveType = readNextRequiredText("Dive Type: ")
@@ -470,7 +484,7 @@ fun readDiveDetails(id: Int): LoggedDive {
         waterTemperature,
         visibility,
         diveType,
-        notes
+        notes,
     )
 }
 
@@ -567,7 +581,8 @@ fun updateDive() {
 
     val updated = dive.copy()
 
-    println("""
+    println(
+        """
         What would you like to update?
         1) Location
         2) Dive Date
@@ -578,24 +593,52 @@ fun updateDive() {
         7) Dive Type
         8) Notes
         0) Cancel
-    """.trimIndent())
+        """.trimIndent(),
+    )
 
     val choice = readNextInt("Enter choice: ")
 
     when (choice) {
-        1 -> updated.location = readNextRequiredText("New Location: ")
-        2 -> updated.diveDate = readNextDate("New Dive Date (DD/MM/YYYY): ")
-        3 -> updated.maxDepth = readNextPositiveDouble("New Maximum Depth (metres): ")
-        4 -> updated.duration = readNextPositiveInt("New Duration (minutes): ", 1)
-        5 -> updated.waterTemperature = readNextWaterTemperature("New Water Temperature (°C): ")
-        6 -> updated.visibility = readNextPositiveInt("New Visibility (metres): ")
-        7 -> updated.diveType = readNextRequiredText("New Dive Type: ")
+        1 -> {
+            updated.location = readNextRequiredText("New Location: ")
+        }
+
+        2 -> {
+            updated.diveDate = readNextDate("New Dive Date (DD/MM/YYYY): ")
+        }
+
+        3 -> {
+            updated.maxDepth = readNextPositiveDouble("New Maximum Depth (metres): ")
+        }
+
+        4 -> {
+            updated.duration = readNextPositiveInt("New Duration (minutes): ", 1)
+        }
+
+        5 -> {
+            updated.waterTemperature = readNextWaterTemperature("New Water Temperature (°C): ")
+        }
+
+        6 -> {
+            updated.visibility = readNextPositiveInt("New Visibility (metres): ")
+        }
+
+        7 -> {
+            updated.diveType = readNextRequiredText("New Dive Type: ")
+        }
+
         8 -> {
             print("New Notes (optional): ")
             updated.notes = readln().trim()
         }
-        0 -> println("Update cancelled.")
-        else -> println("Invalid option.")
+
+        0 -> {
+            println("Update cancelled.")
+        }
+
+        else -> {
+            println("Invalid option.")
+        }
     }
     if (choice in 1..8 && loggedDiveService.updateDive(id, updated)) {
         println("Dive updated successfully!")
