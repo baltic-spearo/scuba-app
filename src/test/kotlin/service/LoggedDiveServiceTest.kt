@@ -35,6 +35,16 @@ class LoggedDiveServiceTest {
         populatedDiveService.addDive(dive1)
     }
 
+    private fun sampleUpdatedDive() =
+        dive1.copy(location = "New Location")
+
+    private fun sampleSecondDive() =
+        dive1.copy(
+            maxDepth = 25.5,
+            duration = 55,
+            waterTemperature = 18.0
+        )
+
     @Nested
     inner class XMLPersistence {
 
@@ -47,8 +57,8 @@ class LoggedDiveServiceTest {
             val loadedDives = LoggedDiveService(XMLSerializer(file))
             loadedDives.load()
 
-            assertEquals(0, emptyDiveService.getDives().size)
-            assertEquals(0, loadedDives.getDives().size)
+            assertTrue(emptyDiveService.getDives().isEmpty())
+            assertTrue(loadedDives.getDives().isEmpty())
 
             file.delete()
         }
@@ -144,8 +154,8 @@ class LoggedDiveServiceTest {
             val loadingService = LoggedDiveService(JSONSerializer(file))
             loadingService.load()
 
-            assertEquals(0, savingService.getDives().size)
-            assertEquals(0, loadingService.getDives().size)
+            assertTrue(savingService.getDives().isEmpty())
+            assertTrue(loadingService.getDives().isEmpty())
 
             file.delete()
         }
@@ -241,19 +251,19 @@ class LoggedDiveServiceTest {
 
         @Test
         fun `updating an existing dive returns true`() {
-            val updatedDive = dive1.copy(location = "New Location")
+            val updatedDive = sampleUpdatedDive()
             assertTrue(populatedDiveService.updateDive(dive1.diveId, updatedDive))
         }
 
         @Test
         fun `updating a non-existent dive returns false`() {
-            val updatedDive = dive1.copy(location = "New Location")
+            val updatedDive = sampleUpdatedDive()
             assertFalse(populatedDiveService.updateDive(999, updatedDive))
         }
 
         @Test
         fun `updating a dive changes its details`() {
-            val updatedDive = dive1.copy(location = "New Location")
+            val updatedDive = sampleUpdatedDive()
             populatedDiveService.updateDive(dive1.diveId, updatedDive)
 
             val retrievedDive = populatedDiveService.findDiveById(dive1.diveId)
@@ -327,8 +337,9 @@ class LoggedDiveServiceTest {
             val dive2 = dive1.copy()
             populatedDiveService.addDive(dive2)
 
-            populatedDiveService.archiveDive(dive1.diveId)
-            populatedDiveService.archiveDive(dive2.diveId)
+            listOf(dive1, dive2).forEach {
+                populatedDiveService.archiveDive(it.diveId)
+            }
 
             assertEquals(2, populatedDiveService.numberOfDives())
             assertEquals(0, populatedDiveService.numberOfActiveDives())
@@ -378,11 +389,7 @@ class LoggedDiveServiceTest {
 
         @Test
         fun `analytics return correct values for multiple dives`() {
-            val dive2 = dive1.copy(
-                maxDepth = 25.5,
-                duration = 55,
-                waterTemperature = 18.0
-            )
+            val dive2 = sampleSecondDive()
 
             populatedDiveService.addDive(dive2)
 
@@ -406,11 +413,7 @@ class LoggedDiveServiceTest {
 
         @Test
         fun `analytics update correctly after deleting a dive`() {
-            val dive2 = dive1.copy(
-                maxDepth = 25.5,
-                duration = 55,
-                waterTemperature = 18.0
-            )
+            val dive2 = sampleSecondDive()
 
             populatedDiveService.addDive(dive2)
             populatedDiveService.deleteDive(dive1.diveId)

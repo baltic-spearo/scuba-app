@@ -20,6 +20,7 @@ import utils.readNextPositiveDouble
 import utils.readNextWaterTemperature
 
 private val logger = KotlinLogging.logger {}
+private val dateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 val diverService = DiverService(JSONSerializer(File("divers.json")))
 val loggedDiveService = LoggedDiveService(JSONSerializer(File("dives.json")))
 val diverDiveService = DiverDiveService(diverService, loggedDiveService, JSONSerializer(File("diverdives.json")))
@@ -79,9 +80,20 @@ fun readMenuOption(maxOption: Int): Int {
     }
 }
 
-fun diverMenu() {
+private fun runSubMenu(menu: String, maxOption: Int, action: (Int) -> Unit) {
     do {
-        println("""
+        println(menu)
+        val option = readMenuOption(maxOption)
+
+        if (option != 0) {
+            action(option)
+        }
+    } while (option != 0)
+}
+
+fun diverMenu() {
+    runSubMenu(
+        """
             ┌────────────────────────────────────┐
             │          DIVER MANAGEMENT          │
             ├────────────────────────────────────┤
@@ -93,23 +105,22 @@ fun diverMenu() {
             ├────────────────────────────────────┤
             │  0) Back to Main Menu              │
             └────────────────────────────────────┘
-        """.trimIndent())
-
-        val option = readMenuOption(5)
-
-        when (option) {
-            1 -> addDiver()
-            2 -> displayDiver()
-            3 -> updateDiver()
-            4 -> deleteDiver()
-            5 -> findDiverById()
-        }
-    } while (option != 0)
+        """.trimIndent(),
+        5
+        ) { option ->
+            when (option) {
+                1 -> addDiver()
+                2 -> displayDiver()
+                3 -> updateDiver()
+                4 -> deleteDiver()
+                5 -> findDiverById()
+            }
+    }
 }
 
 fun diveMenu() {
-    do {
-        println("""
+    runSubMenu(
+        """
             ┌────────────────────────────────────┐
             │          DIVE MANAGEMENT           │
             ├────────────────────────────────────┤
@@ -122,10 +133,10 @@ fun diveMenu() {
             ├────────────────────────────────────┤
             │  0) Back to Main Menu              │
             └────────────────────────────────────┘
-        """.trimIndent())
+        """.trimIndent(),
 
-        val option = readMenuOption(6)
-
+        6
+    ) { option ->
         when (option) {
             1 -> addDive()
             2 -> displayDives()
@@ -134,12 +145,12 @@ fun diveMenu() {
             5 -> findDiveById()
             6 -> archiveDive()
         }
-    } while (option != 0)
+    }
 }
 
 fun relationshipMenu() {
-    do {
-        println("""
+    runSubMenu(
+        """
             ┌────────────────────────────────────┐
             │      RELATIONSHIP MANAGEMENT       │
             ├────────────────────────────────────┤
@@ -151,10 +162,10 @@ fun relationshipMenu() {
             ├────────────────────────────────────┤
             │  0) Back to Main Menu              │
             └────────────────────────────────────┘
-        """.trimIndent())
+        """.trimIndent(),
 
-        val option = readMenuOption(5)
-
+        5
+    ) { option ->
         when (option) {
             1 -> assignDiverToDive()
             2 -> removeDiverFromDive()
@@ -162,12 +173,12 @@ fun relationshipMenu() {
             4 -> displayDivesByDiver()
             5 -> updateRelationship()
         }
-    } while (option != 0)
+    }
 }
 
 fun searchMenu() {
-    do {
-        println("""
+    runSubMenu(
+        """
             ┌────────────────────────────────────┐
             │         SEARCH AND FILTER          │
             ├────────────────────────────────────┤
@@ -177,21 +188,21 @@ fun searchMenu() {
             ├────────────────────────────────────┤
             │  0) Back to Main Menu              │
             └────────────────────────────────────┘
-        """.trimIndent())
+        """.trimIndent(),
 
-        val option = readMenuOption(3)
-
+        3
+    ) { option ->
         when (option) {
             1 -> searchDiversByName()
             2 -> filterDiversByCertification()
             3 -> filterDiversByPreviousDives()
         }
-    } while (option != 0)
+    }
 }
 
 fun reportsMenu() {
-    do {
-        println("""
+    runSubMenu(
+        """
             ┌────────────────────────────────────┐
             │       REPORTS AND ANALYTICS        │
             ├────────────────────────────────────┤
@@ -200,20 +211,20 @@ fun reportsMenu() {
             ├────────────────────────────────────┤
             │  0) Back to Main Menu              │
             └────────────────────────────────────┘
-        """.trimIndent())
+        """.trimIndent(),
 
-        val option = readMenuOption(2)
-
+        2
+    ) { option ->
         when (option) {
             1 -> displayDiverStatistics()
             2 -> displayDiveAnalytics()
         }
-    } while (option != 0)
+    }
 }
 
 fun persistenceMenu() {
-    do {
-        println("""
+    runSubMenu(
+        """
             ┌────────────────────────────────────┐
             │            PERSISTENCE             │
             ├────────────────────────────────────┤
@@ -224,17 +235,17 @@ fun persistenceMenu() {
             ├────────────────────────────────────┤
             │  0) Back to Main Menu              │
             └────────────────────────────────────┘
-        """.trimIndent())
+        """.trimIndent(),
 
-        val option = readMenuOption(4)
-
+        4
+    ) { option ->
         when (option) {
             1 -> runPersistence { jsonPersistence.saveAll() }
             2 -> runPersistence { jsonPersistence.loadAll() }
             3 -> runPersistence { xmlPersistence.saveAll() }
             4 -> runPersistence { xmlPersistence.loadAll() }
         }
-    } while (option != 0)
+    }
 }
 
 fun addDiver(){
@@ -246,9 +257,8 @@ fun addDiver(){
     println()
 }
 
-fun displayDiver(){
+fun displayDiver() =
     displayResults(diverService.getDivers())
-}
 
 fun findDiverById(){
     val id = readNextInt("Enter Diver ID: ")
@@ -283,7 +293,8 @@ fun updateDiver() {
     }
     val updated = diver.copy()
 
-    println("""
+    println(
+        """
         What would you like to update?
         1) Full Name
         2) Date of Birth
@@ -291,7 +302,8 @@ fun updateDiver() {
         4) Certification
         5) Previous Dives
         0) Cancel
-    """.trimIndent())
+    """.trimIndent()
+    )
 
     val choice = readNextInt("Enter choice: ")
     when (choice) {
@@ -303,10 +315,8 @@ fun updateDiver() {
         0 -> println("Update cancelled.")
         else -> println("Invalid option.")
     }
-    if (choice in 1..5) {
-        if (diverService.updateDiver(id, updated)) {
-            println("Diver updated successfully!")
-        }
+    if (choice in 1..5 && diverService.updateDiver(id, updated)) {
+        println("Diver updated successfully!")
     }
 }
 
@@ -314,7 +324,7 @@ fun printDiver(diver: Diver) {
     println("──────────────────────────────────")
     println("ID: ${diver.diverId}")
     println("Name: ${diver.fullName}")
-    println("Date of Birth: ${diver.dob.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))}")
+    println("Date of Birth: ${diver.dob.format(dateFormatter)}")
     println("Email: ${diver.email}")
     println("Certification: ${diver.certification}")
     println("Previous Dives: ${diver.previousDives}")
@@ -325,8 +335,8 @@ fun displayResults(divers: List<Diver>) {
         println("No matching divers found.")
     } else {
         println("\n============ RESULTS ============")
-        for (diver in divers) {
-            printDiver(diver)
+        divers.forEach {
+            printDiver(it)
         }
         println("────────────────────────────────\n")
     }
@@ -355,26 +365,20 @@ fun searchDiversByName() {
     print("Enter Diver Name to Search: ")
     val name = readln().trim()
 
-    val divers = diverService.searchDiversByName(name)
-
-    displayResults(divers)
+    displayResults(diverService.searchDiversByName(name))
 }
 
 fun filterDiversByCertification() {
     print("Enter Certification to Filter: ")
     val certification = readln().trim()
 
-    val divers = diverService.filterDiversByCertification(certification)
-
-    displayResults(divers)
+    displayResults(diverService.filterDiversByCertification(certification))
 }
 
 fun filterDiversByPreviousDives() {
     val minDives = readNextPositiveInt("Enter Minimum Previous Dives: ")
 
-    val divers = diverService.filterDiversByPreviousDives(minDives)
-
-    displayResults(divers)
+    displayResults(diverService.filterDiversByPreviousDives(minDives))
 }
 
 fun displayDiverStatistics() {
@@ -432,8 +436,8 @@ fun displayDives() {
     } else {
         println("\n============ ALL DIVES ============")
 
-        for (dive in dives) {
-            printDive(dive)
+        dives.forEach {
+            printDive(it)
         }
 
         println("────────────────────────────────\n")
@@ -444,7 +448,7 @@ fun printDive(dive: LoggedDive) {
     println("──────────────────────────────────")
     println("ID: ${dive.diveId}")
     println("Location: ${dive.location}")
-    println("Date: ${dive.diveDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))}")
+    println("Date: ${dive.diveDate.format(dateFormatter)}")
     println("Maximum Depth: ${dive.maxDepth} m")
     println("Duration: ${dive.duration} minutes")
     println("Water Temperature: ${dive.waterTemperature} °C")
@@ -547,11 +551,8 @@ fun updateDive() {
         0 -> println("Update cancelled.")
         else -> println("Invalid option.")
     }
-
-    if (choice in 1..8) {
-        if (loggedDiveService.updateDive(id, updated)) {
-            println("Dive updated successfully!")
-        }
+    if (choice in 1..8 && loggedDiveService.updateDive(id, updated)) {
+        println("Dive updated successfully!")
     }
 }
 
@@ -616,8 +617,8 @@ fun displayDiversByDive() {
     } else {
         println("\n============ DIVERS BY DIVE ============")
 
-        for ((diverId) in relationships) {
-            val diver = diverService.findDiverById(diverId)
+        relationships.forEach {
+            val diver = diverService.findDiverById(it.diverId)
 
             if (diver != null) {
                 printDiver(diver)
@@ -641,8 +642,8 @@ fun displayDivesByDiver() {
     } else {
         println("\n============ DIVES BY DIVER ============")
 
-        for ((_, diveId) in relationships) {
-            val dive = loggedDiveService.findDiveById(diveId)
+        relationships.forEach {
+            val dive = loggedDiveService.findDiveById(it.diveId)
 
             if (dive != null) {
                 printDive(dive)

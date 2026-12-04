@@ -72,29 +72,50 @@ class CombinedPersistenceServiceTest {
 
     @AfterEach
     fun tearDown() {
-        File("test-combined-divers.json").delete()
-        File("test-combined-dives.json").delete()
-        File("test-combined-relationships.json").delete()
-
-        File("test-combined-divers.xml").delete()
-        File("test-combined-dives.xml").delete()
-        File("test-combined-relationships.xml").delete()
+        listOf(
+            "test-combined-divers.json",
+            "test-combined-dives.json",
+            "test-combined-relationships.json",
+            "test-combined-divers.xml",
+            "test-combined-dives.xml",
+            "test-combined-relationships.xml"
+        ).forEach { File(it).delete() }
     }
+
+    private fun addSampleRecords() {
+        diverService.addDiver(diver1)
+        loggedDiveService.addDive(dive1)
+    }
+
+    private fun addSampleRelationship() {
+        addSampleRecords()
+        diverDiveService.addDiverToDive(diver1.diverId, dive1.diveId)
+    }
+
+    private fun clearAllData() {
+        diverDiveService.replaceRelationships(emptyList())
+        diverService.replaceDivers(emptyList())
+        loggedDiveService.replaceDives(emptyList())
+    }
+
+    private fun sampleInvalidRelationships() =
+        arrayListOf(
+            DiverDive(diver1.diverId, dive1.diveId),
+            DiverDive(diver1.diverId, dive1.diveId),
+            DiverDive(999, dive1.diveId),
+            DiverDive(diver1.diverId, 999)
+        )
 
     @Nested
     inner class JSONPersistence {
 
         @Test
         fun `saving and loading all data using JSON restores correct data`() {
-            diverService.addDiver(diver1)
-            loggedDiveService.addDive(dive1)
-            diverDiveService.addDiverToDive(diver1.diverId, dive1.diveId)
+            addSampleRelationship()
 
             jsonPersistence.saveAll()
 
-            diverDiveService.replaceRelationships(emptyList())
-            diverService.replaceDivers(emptyList())
-            loggedDiveService.replaceDives(emptyList())
+            clearAllData()
 
             jsonPersistence.loadAll()
 
@@ -136,13 +157,11 @@ class CombinedPersistenceServiceTest {
 
         @Test
         fun `adding records after loading JSON assigns unique IDs`() {
-            diverService.addDiver(diver1)
-            loggedDiveService.addDive(dive1)
+            addSampleRecords()
 
             jsonPersistence.saveAll()
 
-            diverService.replaceDivers(emptyList())
-            loggedDiveService.replaceDives(emptyList())
+            clearAllData()
 
             jsonPersistence.loadAll()
 
@@ -165,15 +184,11 @@ class CombinedPersistenceServiceTest {
 
         @Test
         fun `saving and loading all data using XML restores correct data`() {
-            diverService.addDiver(diver1)
-            loggedDiveService.addDive(dive1)
-            diverDiveService.addDiverToDive(diver1.diverId, dive1.diveId)
+            addSampleRelationship()
 
             xmlPersistence.saveAll()
 
-            diverDiveService.replaceRelationships(emptyList())
-            diverService.replaceDivers(emptyList())
-            loggedDiveService.replaceDives(emptyList())
+            clearAllData()
 
             xmlPersistence.loadAll()
 
@@ -215,13 +230,11 @@ class CombinedPersistenceServiceTest {
 
         @Test
         fun `adding records after loading XML assigns unique IDs`() {
-            diverService.addDiver(diver1)
-            loggedDiveService.addDive(dive1)
+            addSampleRecords()
 
             xmlPersistence.saveAll()
 
-            diverService.replaceDivers(emptyList())
-            loggedDiveService.replaceDives(emptyList())
+            clearAllData()
 
             xmlPersistence.loadAll()
 
@@ -282,9 +295,7 @@ class CombinedPersistenceServiceTest {
         fun `failed JSON loading preserves existing data`() {
             jsonPersistence.saveAll()
 
-            diverService.addDiver(diver1)
-            loggedDiveService.addDive(dive1)
-            diverDiveService.addDiverToDive(diver1.diverId, dive1.diveId)
+            addSampleRelationship()
 
             File("test-combined-relationships.json").delete()
 
@@ -301,9 +312,7 @@ class CombinedPersistenceServiceTest {
         fun `failed XML loading preserves existing data`() {
             xmlPersistence.saveAll()
 
-            diverService.addDiver(diver1)
-            loggedDiveService.addDive(dive1)
-            diverDiveService.addDiverToDive(diver1.diverId, dive1.diveId)
+            addSampleRelationship()
 
             File("test-combined-relationships.xml").delete()
 
@@ -322,17 +331,11 @@ class CombinedPersistenceServiceTest {
 
         @Test
         fun `loading JSON removes invalid and duplicate relationships`() {
-            diverService.addDiver(diver1)
-            loggedDiveService.addDive(dive1)
+            addSampleRecords()
 
             jsonPersistence.saveAll()
 
-            val relationships = arrayListOf(
-                DiverDive(diver1.diverId, dive1.diveId),
-                DiverDive(diver1.diverId, dive1.diveId),
-                DiverDive(999, dive1.diveId),
-                DiverDive(diver1.diverId, 999)
-            )
+            val relationships = sampleInvalidRelationships()
 
             JSONSerializer(
                 File("test-combined-relationships.json")
@@ -349,17 +352,11 @@ class CombinedPersistenceServiceTest {
 
         @Test
         fun `loading XML removes invalid and duplicate relationships`() {
-            diverService.addDiver(diver1)
-            loggedDiveService.addDive(dive1)
+            addSampleRecords()
 
             xmlPersistence.saveAll()
 
-            val relationships = arrayListOf(
-                DiverDive(diver1.diverId, dive1.diveId),
-                DiverDive(diver1.diverId, dive1.diveId),
-                DiverDive(999, dive1.diveId),
-                DiverDive(diver1.diverId, 999)
-            )
+            val relationships = sampleInvalidRelationships()
 
             XMLSerializer(
                 File("test-combined-relationships.xml")
