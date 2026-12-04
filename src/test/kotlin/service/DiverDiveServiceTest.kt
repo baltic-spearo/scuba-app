@@ -282,4 +282,173 @@ class DiverDiveServiceTest {
             assertEquals(1, diverDiveService.getRelationships().size)
         }
     }
+
+    @Nested
+    inner class UpdateRelationships {
+
+        @Test
+        fun `updating an existing relationship returns true`() {
+            val newDiver = diver.copy()
+            val newDive = dive.copy()
+
+            diverService.addDiver(newDiver)
+            loggedDiveService.addDive(newDive)
+
+            diverDiveService.addDiverToDive(diver.diverId, dive.diveId)
+
+            assertTrue(
+                diverDiveService.updateRelationship(
+                    diver.diverId, dive.diveId,
+                    newDiver.diverId, newDive.diveId
+                )
+            )
+
+            assertEquals(1, diverDiveService.getRelationships().size)
+            assertEquals(
+                DiverDive(newDiver.diverId, newDive.diveId),
+                diverDiveService.getRelationships()[0]
+            )
+        }
+
+        @Test
+        fun `updating a non-existent relationship returns false`() {
+            assertFalse(
+                diverDiveService.updateRelationship(
+                    999, 999, diver.diverId, dive.diveId
+                )
+            )
+            assertTrue(diverDiveService.getRelationships().isEmpty())
+        }
+
+        @Test
+        fun `updating a relationship with invalid IDs returns false`() {
+            diverDiveService.addDiverToDive(diver.diverId, dive.diveId)
+
+            assertFalse(
+                diverDiveService.updateRelationship(
+                    diver.diverId, dive.diveId, 999, dive.diveId
+                )
+            )
+
+            assertFalse(
+                diverDiveService.updateRelationship(
+                    diver.diverId, dive.diveId, diver.diverId, 999
+                )
+            )
+
+            assertEquals(1, diverDiveService.getRelationships().size)
+            assertEquals(
+                DiverDive(diver.diverId, dive.diveId),
+                diverDiveService.getRelationships()[0]
+            )
+        }
+
+        @Test
+        fun `updating a relationship to a duplicate returns false`() {
+            val newDive = dive.copy()
+            loggedDiveService.addDive(newDive)
+
+            diverDiveService.addDiverToDive(diver.diverId, dive.diveId)
+            diverDiveService.addDiverToDive(diver.diverId, newDive.diveId)
+
+            assertFalse(
+                diverDiveService.updateRelationship(
+                    diver.diverId, dive.diveId,
+                    diver.diverId, newDive.diveId
+                )
+            )
+
+            assertEquals(2, diverDiveService.getRelationships().size)
+            assertEquals(
+                DiverDive(diver.diverId, dive.diveId),
+                diverDiveService.getRelationships()[0]
+            )
+        }
+
+        @Test
+        fun `updating a relationship with the same IDs returns true`() {
+            diverDiveService.addDiverToDive(diver.diverId, dive.diveId)
+
+            assertTrue(
+                diverDiveService.updateRelationship(
+                    diver.diverId, dive.diveId,
+                    diver.diverId, dive.diveId
+                )
+            )
+
+            assertEquals(1, diverDiveService.getRelationships().size)
+        }
+    }
+
+    @Nested
+    inner class RemoveAssociatedRelationships {
+
+        @Test
+        fun `removing relationships by diver removes all associated relationships`() {
+            val newDive = dive.copy()
+            loggedDiveService.addDive(newDive)
+
+            diverDiveService.addDiverToDive(diver.diverId, dive.diveId)
+            diverDiveService.addDiverToDive(diver.diverId, newDive.diveId)
+
+            assertTrue(diverDiveService.removeRelationshipsByDiver(diver.diverId))
+            assertEquals(0, diverDiveService.getRelationships().size)
+        }
+
+        @Test
+        fun `removing relationships by diver preserves unrelated relationships`() {
+            val newDiver = diver.copy()
+            diverService.addDiver(newDiver)
+
+            diverDiveService.addDiverToDive(diver.diverId, dive.diveId)
+            diverDiveService.addDiverToDive(newDiver.diverId, dive.diveId)
+
+            diverDiveService.removeRelationshipsByDiver(diver.diverId)
+
+            assertEquals(1, diverDiveService.getRelationships().size)
+            assertEquals(
+                DiverDive(newDiver.diverId, dive.diveId),
+                diverDiveService.getRelationships()[0]
+            )
+        }
+
+        @Test
+        fun `removing relationships by dive removes all associated relationships`() {
+            val newDiver = diver.copy()
+            diverService.addDiver(newDiver)
+
+            diverDiveService.addDiverToDive(diver.diverId, dive.diveId)
+            diverDiveService.addDiverToDive(newDiver.diverId, dive.diveId)
+
+            assertTrue(diverDiveService.removeRelationshipsByDive(dive.diveId))
+            assertEquals(0, diverDiveService.getRelationships().size)
+        }
+
+        @Test
+        fun `removing relationships by dive preserves unrelated relationships`() {
+            val newDive = dive.copy()
+            loggedDiveService.addDive(newDive)
+
+            diverDiveService.addDiverToDive(diver.diverId, dive.diveId)
+            diverDiveService.addDiverToDive(diver.diverId, newDive.diveId)
+
+            diverDiveService.removeRelationshipsByDive(dive.diveId)
+
+            assertEquals(1, diverDiveService.getRelationships().size)
+            assertEquals(
+                DiverDive(diver.diverId, newDive.diveId),
+                diverDiveService.getRelationships()[0]
+            )
+        }
+
+        @Test
+        fun `removing relationships for a non-existent diver returns false`() {
+            assertFalse(diverDiveService.removeRelationshipsByDiver(999))
+        }
+
+        @Test
+        fun `removing relationships for a non-existent dive returns false`() {
+            assertFalse(diverDiveService.removeRelationshipsByDive(999))
+        }
+    }
 }

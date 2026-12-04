@@ -147,18 +147,20 @@ fun relationshipMenu() {
             │  2) Remove Diver from Dive         │
             │  3) Display Divers by Dive         │
             │  4) Display Dives by Diver         │
+            │  5) Update Relationship            │
             ├────────────────────────────────────┤
             │  0) Back to Main Menu              │
             └────────────────────────────────────┘
         """.trimIndent())
 
-        val option = readMenuOption(4)
+        val option = readMenuOption(5)
 
         when (option) {
             1 -> assignDiverToDive()
             2 -> removeDiverFromDive()
             3 -> displayDiversByDive()
             4 -> displayDivesByDiver()
+            5 -> updateRelationship()
         }
     } while (option != 0)
 }
@@ -264,6 +266,7 @@ fun deleteDiver() {
     val id = readNextInt("Enter Diver ID to Delete: ")
 
     if (diverService.deleteDiver(id)) {
+        diverDiveService.removeRelationshipsByDiver(id)
         println("Deleted")
     } else {
         println(" ID Not found")
@@ -467,6 +470,7 @@ fun deleteDive() {
     val id = readNextInt("Enter Dive ID to Delete: ")
 
     if (loggedDiveService.deleteDive(id)) {
+        diverDiveService.removeRelationshipsByDive(id)
         println("Dive deleted successfully.")
     } else {
         println("Dive not found.")
@@ -580,6 +584,20 @@ fun removeDiverFromDive() {
         println("Diver removed from dive successfully.")
     } else {
         println("Diver is not assigned to this dive.")
+    }
+}
+
+fun updateRelationship() {
+    val diverId = readNextInt("Enter Current Diver ID: ")
+    val diveId = readNextInt("Enter Current Dive ID: ")
+
+    val newDiverId = readNextInt("Enter New Diver ID: ")
+    val newDiveId = readNextInt("Enter New Dive ID: ")
+
+    if (diverDiveService.updateRelationship(diverId, diveId, newDiverId, newDiveId)) {
+        println("Relationship updated successfully.")
+    } else {
+        println("Relationship not found, invalid IDs or duplicate relationship.")
     }
 }
 

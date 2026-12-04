@@ -28,6 +28,38 @@ class DiverDiveService(
         }
     }
 
+    fun updateRelationship(diverId: Int, diveId: Int, newDiverId: Int, newDiveId: Int): Boolean {
+        val index = diverDiveList.indexOfFirst {
+            it.diverId == diverId && it.diveId == diveId
+        }
+
+        if (index == -1) return false
+
+        if (diverService.findDiverById(newDiverId) == null) return false
+        if (loggedDiveService.findDiveById(newDiveId) == null) return false
+
+        if (diverId == newDiverId && diveId == newDiveId) return true
+
+        if (diverDiveList.any {
+                it.diverId == newDiverId && it.diveId == newDiveId
+            }) return false
+
+        diverDiveList[index] = DiverDive(newDiverId, newDiveId)
+        return true
+    }
+
+    fun removeRelationshipsByDiver(diverId: Int): Boolean {
+        return diverDiveList.removeIf {
+            it.diverId == diverId
+        }
+    }
+
+    fun removeRelationshipsByDive(diveId: Int): Boolean {
+        return diverDiveList.removeIf {
+            it.diveId == diveId
+        }
+    }
+
     fun getDivesByDiver(diverId: Int): List<DiverDive> {
         return diverDiveList.filter { it.diverId == diverId }
     }
