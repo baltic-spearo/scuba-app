@@ -58,19 +58,21 @@ fun mainMenu(): Int {
         │  16) Remove Diver from Dive        │  
         │  17) Display Divers by Dive        │
         │  18) Display Dives by Diver        │
+        │  19) Archive Dive                  │
+        │  20) Display Dive Analytics        │
         ├────────────────────────────────────┤
-        │  20) Save Divers                   │
-        │  21) Load Divers                   │
-        │  22) Export Divers to XML          │
-        │  23) Import Divers from XML        │
-        │  24) Save Dives                    │
-        │  25) Load Dives                    │
-        │  26) Save Diver-Dive Relationship  │
-        │  27) Load Diver-Dive Relationship  │ 
-        │  28) Export Dives to XML           │
-        │  29) Import Dives from XML         │ 
-        │  30) Export Relationships to XML   │
-        │  31) Import Relationships from XML │
+        │  21) Save Divers                   │
+        │  22) Load Divers                   │
+        │  23) Export Divers to XML          │
+        │  24) Import Divers from XML        │
+        │  25) Save Dives                    │
+        │  26) Load Dives                    │
+        │  27) Save Diver-Dive Relationship  │
+        │  28) Load Diver-Dive Relationship  │
+        │  29) Export Dives to XML           │
+        │  30) Import Dives from XML         │
+        │  31) Export Relationships to XML   │
+        │  32) Import Relationships from XML │
         ├────────────────────────────────────┤
         │  0) Exit                           │
         └────────────────────────────────────┘
@@ -78,11 +80,11 @@ fun mainMenu(): Int {
     while (true) {
         val option = readNextInt("Enter menu choice: ")
 
-        if (option in 0..18 || option in 20..31) {
+        if (option in 0..32) {
             return option
         }
 
-        println("Invalid option. Choose 0-18 or 20-31.")
+        println("Invalid option. Choose 0-32.")
     }
 }
 
@@ -109,18 +111,20 @@ fun runMenu (){
             16 -> removeDiverFromDive()
             17 -> displayDiversByDive()
             18 -> displayDivesByDiver()
-            20 -> save()
-            21 -> load()
-            22 -> saveXML()
-            23 -> loadXML()
-            24 -> saveDives()
-            25 -> loadDives()
-            26 -> saveDiverDives()
-            27 -> loadDiverDives()
-            28 -> saveDivesXML()
-            29 -> loadDivesXML()
-            30 -> saveRelationshipsXML()
-            31 -> loadRelationshipsXML()
+            19 -> archiveDive()
+            20 -> displayDiveAnalytics()
+            21 -> save()
+            22 -> load()
+            23 -> saveXML()
+            24 -> loadXML()
+            25 -> saveDives()
+            26 -> loadDives()
+            27 -> saveDiverDives()
+            28 -> loadDiverDives()
+            29 -> saveDivesXML()
+            30 -> loadDivesXML()
+            31 -> saveRelationshipsXML()
+            32 -> loadRelationshipsXML()
 
             0 -> logger.info { "Scuba Dive Log App Exiting" }
         }
@@ -390,6 +394,34 @@ fun deleteDive() {
         println("Dive not found.")
     }
     println()
+}
+
+fun archiveDive() {
+    val id = readNextInt("Enter Dive ID to Archive: ")
+
+    if (loggedDiveService.archiveDive(id)) {
+        println("Dive archived successfully.")
+    } else {
+        println("Dive not found or already archived.")
+    }
+
+    println()
+}
+
+fun displayDiveAnalytics() {
+    println("\n============ DIVE ANALYTICS ============")
+
+    println("Total Dives: ${loggedDiveService.numberOfDives()}")
+    println("Active Dives: ${loggedDiveService.numberOfActiveDives()}")
+    println("Archived Dives: ${loggedDiveService.numberOfArchivedDives()}")
+
+    println("Average Depth: ${loggedDiveService.averageDiveDepth()} m")
+    println("Maximum Depth: ${loggedDiveService.maximumDiveDepth()} m")
+    println("Average Duration: ${loggedDiveService.averageDiveDuration()} minutes")
+    println("Total Underwater Time: ${loggedDiveService.totalUnderwaterTime()} minutes")
+    println("Average Water Temperature: ${loggedDiveService.averageWaterTemperature()} °C")
+
+    println("========================================\n")
 }
 
 fun updateDive() {
