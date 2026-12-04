@@ -20,16 +20,17 @@ class CombinedPersistenceService(
     private val diverDiveService: DiverDiveService,
     diverSerializer: Serializer,
     diveSerializer: Serializer,
-    relationshipSerializer: Serializer
+    relationshipSerializer: Serializer,
 ) {
     private val storedDivers = DiverService(diverSerializer)
     private val storedDives = LoggedDiveService(diveSerializer)
 
-    private val storedRelationships = DiverDiveService(
-        storedDivers,
-        storedDives,
-        relationshipSerializer
-    )
+    private val storedRelationships =
+        DiverDiveService(
+            storedDivers,
+            storedDives,
+            relationshipSerializer,
+        )
 
     /**
      * Saves all divers, dives and relationships to persistent storage.
@@ -39,7 +40,7 @@ class CombinedPersistenceService(
         storedDivers.replaceDivers(diverService.getDivers())
         storedDives.replaceDives(loggedDiveService.getDives())
         storedRelationships.replaceRelationships(
-            diverDiveService.getRelationships()
+            diverDiveService.getRelationships(),
         )
 
         storedDivers.store()
@@ -60,7 +61,7 @@ class CombinedPersistenceService(
         diverService.replaceDivers(storedDivers.getDivers())
         loggedDiveService.replaceDives(storedDives.getDives())
         diverDiveService.replaceRelationships(
-            storedRelationships.getRelationships()
+            storedRelationships.getRelationships(),
         )
     }
 }

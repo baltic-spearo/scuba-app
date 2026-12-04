@@ -9,8 +9,9 @@ import java.io.File
  * @property file The file used for JSON persistence.
  * @constructor Initializes the JSON serializer with the specified file.
  */
-class JSONSerializer(private val file: File) : Serializer {
-
+class JSONSerializer(
+    private val file: File,
+) : Serializer {
     private val mapper = ObjectMapper()
 
     /**
@@ -29,7 +30,5 @@ class JSONSerializer(private val file: File) : Serializer {
      * @param classType The class of the object to read.
      * @return The deserialized object.
      */
-    override fun <T> read(classType: Class<T>): T {
-        return mapper.readValue(file, classType)
-    }
+    override fun <T> read(classType: Class<T>): T = mapper.readValue(file, classType)
 }

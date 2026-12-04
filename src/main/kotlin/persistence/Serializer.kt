@@ -5,7 +5,6 @@ package persistence
  * using different persistence formats.
  */
 interface Serializer {
-
     /**
      * Writes an object to persistent storage.
      *
@@ -21,5 +20,4 @@ interface Serializer {
      * @return The deserialized object.
      */
     fun <T> read(classType: Class<T>): T
-
 }

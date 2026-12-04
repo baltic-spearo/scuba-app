@@ -1,20 +1,22 @@
 package service
 
 import model.Diver
+import model.DiverDive
 import model.LoggedDive
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Nested
+import org.junit.jupiter.api.Test
 import persistence.JSONSerializer
 import persistence.XMLSerializer
-import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.Nested
-import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.api.AfterEach
-import org.junit.jupiter.api.Assertions.*
 import java.io.File
 import java.time.LocalDate
-import model.DiverDive
 
 class CombinedPersistenceServiceTest {
-
     private lateinit var diverService: DiverService
     private lateinit var loggedDiveService: LoggedDiveService
     private lateinit var diverDiveService: DiverDiveService
@@ -27,47 +29,65 @@ class CombinedPersistenceServiceTest {
 
     @BeforeEach
     fun setUp() {
-        diverService = DiverService(
-            JSONSerializer(File("test-combined-divers.json"))
-        )
+        diverService =
+            DiverService(
+                JSONSerializer(File("test-combined-divers.json")),
+            )
 
-        loggedDiveService = LoggedDiveService(
-            JSONSerializer(File("test-combined-dives.json"))
-        )
+        loggedDiveService =
+            LoggedDiveService(
+                JSONSerializer(File("test-combined-dives.json")),
+            )
 
-        diverDiveService = DiverDiveService(
-            diverService,
-            loggedDiveService,
-            JSONSerializer(File("test-combined-relationships.json"))
-        )
+        diverDiveService =
+            DiverDiveService(
+                diverService,
+                loggedDiveService,
+                JSONSerializer(File("test-combined-relationships.json")),
+            )
 
-        jsonPersistence = CombinedPersistenceService(
-            diverService,
-            loggedDiveService,
-            diverDiveService,
-            JSONSerializer(File("test-combined-divers.json")),
-            JSONSerializer(File("test-combined-dives.json")),
-            JSONSerializer(File("test-combined-relationships.json"))
-        )
+        jsonPersistence =
+            CombinedPersistenceService(
+                diverService,
+                loggedDiveService,
+                diverDiveService,
+                JSONSerializer(File("test-combined-divers.json")),
+                JSONSerializer(File("test-combined-dives.json")),
+                JSONSerializer(File("test-combined-relationships.json")),
+            )
 
-        xmlPersistence = CombinedPersistenceService(
-            diverService,
-            loggedDiveService,
-            diverDiveService,
-            XMLSerializer(File("test-combined-divers.xml")),
-            XMLSerializer(File("test-combined-dives.xml")),
-            XMLSerializer(File("test-combined-relationships.xml"))
-        )
+        xmlPersistence =
+            CombinedPersistenceService(
+                diverService,
+                loggedDiveService,
+                diverDiveService,
+                XMLSerializer(File("test-combined-divers.xml")),
+                XMLSerializer(File("test-combined-dives.xml")),
+                XMLSerializer(File("test-combined-relationships.xml")),
+            )
 
-        diver1 = Diver(
-            0, "John Smith", LocalDate.of(1995, 5, 10),
-            "john@example.com", "Open Water", 25
-        )
+        diver1 =
+            Diver(
+                0,
+                "John Smith",
+                LocalDate.of(1995, 5, 10),
+                "john@example.com",
+                "Open Water",
+                25,
+            )
 
-        dive1 = LoggedDive(
-            0, "Blue Hole", LocalDate.of(2026, 6, 15),
-            18.5, 45, 22.0, 15, "Recreational", "Good visibility"
-        )
+        dive1 =
+            LoggedDive(
+                0,
+                "Blue Hole",
+                LocalDate.of(2026, 6, 15),
+                18.5,
+                45,
+                22.0,
+                15,
+                "Recreational",
+                "Good visibility",
+            )
     }
 
     @AfterEach
@@ -78,7 +98,7 @@ class CombinedPersistenceServiceTest {
             "test-combined-relationships.json",
             "test-combined-divers.xml",
             "test-combined-dives.xml",
-            "test-combined-relationships.xml"
+            "test-combined-relationships.xml",
         ).forEach { File(it).delete() }
     }
 
@@ -103,12 +123,11 @@ class CombinedPersistenceServiceTest {
             DiverDive(diver1.diverId, dive1.diveId),
             DiverDive(diver1.diverId, dive1.diveId),
             DiverDive(999, dive1.diveId),
-            DiverDive(diver1.diverId, 999)
+            DiverDive(diver1.diverId, 999),
         )
 
     @Nested
     inner class JSONPersistence {
-
         @Test
         fun `saving and loading all data using JSON restores correct data`() {
             addSampleRelationship()
@@ -181,7 +200,6 @@ class CombinedPersistenceServiceTest {
 
     @Nested
     inner class XMLPersistence {
-
         @Test
         fun `saving and loading all data using XML restores correct data`() {
             addSampleRelationship()
@@ -254,7 +272,6 @@ class CombinedPersistenceServiceTest {
 
     @Nested
     inner class PersistenceErrors {
-
         @Test
         fun `loading missing JSON files throws an exception`() {
             assertThrows(Exception::class.java) {
@@ -328,7 +345,6 @@ class CombinedPersistenceServiceTest {
 
     @Nested
     inner class RelationshipValidation {
-
         @Test
         fun `loading JSON removes invalid and duplicate relationships`() {
             addSampleRecords()
@@ -338,7 +354,7 @@ class CombinedPersistenceServiceTest {
             val relationships = sampleInvalidRelationships()
 
             JSONSerializer(
-                File("test-combined-relationships.json")
+                File("test-combined-relationships.json"),
             ).write(relationships)
 
             jsonPersistence.loadAll()
@@ -346,7 +362,7 @@ class CombinedPersistenceServiceTest {
             assertEquals(1, diverDiveService.getRelationships().size)
             assertEquals(
                 DiverDive(diver1.diverId, dive1.diveId),
-                diverDiveService.getRelationships()[0]
+                diverDiveService.getRelationships()[0],
             )
         }
 
@@ -359,7 +375,7 @@ class CombinedPersistenceServiceTest {
             val relationships = sampleInvalidRelationships()
 
             XMLSerializer(
-                File("test-combined-relationships.xml")
+                File("test-combined-relationships.xml"),
             ).write(relationships)
 
             xmlPersistence.loadAll()
@@ -367,7 +383,7 @@ class CombinedPersistenceServiceTest {
             assertEquals(1, diverDiveService.getRelationships().size)
             assertEquals(
                 DiverDive(diver1.diverId, dive1.diveId),
-                diverDiveService.getRelationships()[0]
+                diverDiveService.getRelationships()[0],
             )
         }
     }
