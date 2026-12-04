@@ -26,11 +26,21 @@ val loggedDiveService = LoggedDiveService(JSONSerializer(File("dives.json")))
 val diverDiveService = DiverDiveService(diverService, loggedDiveService, JSONSerializer(File("diverdives.json")))
 val jsonPersistence = CombinedPersistenceService(diverService, loggedDiveService, diverDiveService, JSONSerializer(File("divers.json")), JSONSerializer(File("dives.json")), JSONSerializer(File("diverdives.json")))
 val xmlPersistence = CombinedPersistenceService(diverService, loggedDiveService, diverDiveService, XMLSerializer(File("divers.xml")), XMLSerializer(File("dives.xml")), XMLSerializer(File("diverdives.xml")))
+
+/**
+ * Entry point of the Scuba Dive Log application.
+ * Starts the application and displays the main menu.
+ */
 fun main(){
     logger.info { "Scuba Dive Log App Started" }
     runMenu()
 }
 
+/**
+ * Displays the main application menu.
+ *
+ * @return The selected menu option.
+ */
 fun mainMenu(): Int {
     println("""
         ┌────────────────────────────────────┐
@@ -50,6 +60,9 @@ fun mainMenu(): Int {
     return readMenuOption(6)
 }
 
+/**
+ * Handles main menu navigation until the user exits the application.
+ */
 fun runMenu (){
     var input: Int
 
@@ -68,6 +81,12 @@ fun runMenu (){
     } while (input != 0)
 }
 
+/**
+ * Reads and validates a menu option within the permitted range.
+ *
+ * @param maxOption The highest accepted menu option.
+ * @return A valid menu option between zero and maxOption.
+ */
 fun readMenuOption(maxOption: Int): Int {
     while (true) {
         val option = readNextInt("Enter menu choice: ")
@@ -80,6 +99,14 @@ fun readMenuOption(maxOption: Int): Int {
     }
 }
 
+/**
+ * Displays a reusable submenu and executes the selected action
+ * until the user chooses to return to the main menu.
+ *
+ * @param menu The submenu text to display.
+ * @param maxOption The highest accepted menu option.
+ * @param action The function executed for the selected option.
+ */
 private fun runSubMenu(menu: String, maxOption: Int, action: (Int) -> Unit) {
     do {
         println(menu)
@@ -222,6 +249,7 @@ fun reportsMenu() {
     }
 }
 
+
 fun persistenceMenu() {
     runSubMenu(
         """
@@ -342,6 +370,12 @@ fun displayResults(divers: List<Diver>) {
     }
 }
 
+/**
+ * Reads and validates diver details from the console.
+ *
+ * @param id The initial identifier of the diver.
+ * @return A [Diver] containing the entered details.
+ */
 fun readDiverDetails(id: Int): Diver {
     val fullName = readNextName("Name: ")
     val dob = readNextDate("Date Of Birth (DD/MM/YYYY): ")
@@ -352,6 +386,11 @@ fun readDiverDetails(id: Int): Diver {
     return Diver(id, fullName, dob, email, certification, previousDives)
 }
 
+/**
+ * Executes a persistence operation and handles any exceptions.
+ *
+ * @param action The persistence operation to execute.
+ */
 fun runPersistence(action: () -> Unit) {
     try {
         action()
@@ -403,6 +442,13 @@ fun addDive() {
     println()
 }
 
+
+/**
+ * Reads and validates logged dive details from the console.
+ *
+ * @param id The initial identifier of the dive.
+ * @return A [LoggedDive] containing the entered details.
+ */
 fun readDiveDetails(id: Int): LoggedDive {
     val location = readNextRequiredText("Dive Location: ")
     val diveDate = readNextDate("Dive Date (DD/MM/YYYY): ")
