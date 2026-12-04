@@ -33,102 +33,222 @@ fun main(){
 fun mainMenu(): Int {
     println("""
         ┌────────────────────────────────────┐
-        │         SCUBA DIVE LOG             │
+        │           SCUBA DIVE LOG           │
         ├────────────────────────────────────┤
-        │           DIVER MENU               │
-        ├────────────────────────────────────┤
-        │  1) Add Diver                      │
-        │  2) Display All Divers             │
-        │  3) Update Diver                   │
-        │  4) Delete Diver                   │
-        │  5) Find Diver by ID               │
-        │  6) Search Divers by Name          │
-        │  7) Filter by Certification        │
-        │  8) Filter by Previous Dives       │
-        │  9) Display Diver Statistics       │
-        ├────────────────────────────────────┤
-        │          DIVE MANAGEMENT           │
-        ├────────────────────────────────────┤
-        │  10) Add Dive                      │
-        │  11) Display All Dives             │
-        │  12) Update Dive                   │
-        │  13) Delete Dive                   │
-        │  14) Find Dive by ID               │
-        │  15) Assign Diver to Dive          │
-        │  16) Remove Diver from Dive        │  
-        │  17) Display Divers by Dive        │
-        │  18) Display Dives by Diver        │
-        │  19) Archive Dive                  │
-        │  20) Display Dive Analytics        │
-        ├────────────────────────────────────┤
-        │  21) Save Divers                   │
-        │  22) Load Divers                   │
-        │  23) Export Divers to XML          │
-        │  24) Import Divers from XML        │
-        │  25) Save Dives                    │
-        │  26) Load Dives                    │
-        │  27) Save Diver-Dive Relationship  │
-        │  28) Load Diver-Dive Relationship  │
-        │  29) Export Dives to XML           │
-        │  30) Import Dives from XML         │
-        │  31) Export Relationships to XML   │
-        │  32) Import Relationships from XML │
+        │  1) Diver Management               │
+        │  2) Dive Management                │
+        │  3) Relationship Management        │
+        │  4) Search and Filter              │
+        │  5) Reports and Analytics          │
+        │  6) Persistence                    │
         ├────────────────────────────────────┤
         │  0) Exit                           │
         └────────────────────────────────────┘
-        """.trimIndent())
-    while (true) {
-        val option = readNextInt("Enter menu choice: ")
+    """.trimIndent())
 
-        if (option in 0..32) {
-            return option
-        }
-
-        println("Invalid option. Choose 0-32.")
-    }
+    return readMenuOption(6)
 }
 
 fun runMenu (){
-    var input : Int
+    var input: Int
+
     do {
         input = mainMenu()
-        when(input) {
+
+        when (input) {
+            1 -> diverMenu()
+            2 -> diveMenu()
+            3 -> relationshipMenu()
+            4 -> searchMenu()
+            5 -> reportsMenu()
+            6 -> persistenceMenu()
+            0 -> logger.info { "Scuba Dive Log App Exiting" }
+        }
+    } while (input != 0)
+}
+
+fun readMenuOption(maxOption: Int): Int {
+    while (true) {
+        val option = readNextInt("Enter menu choice: ")
+
+        if (option in 0..maxOption) {
+            return option
+        }
+
+        println("Invalid option. Choose 0-$maxOption.")
+    }
+}
+
+fun diverMenu() {
+    do {
+        println("""
+            ┌────────────────────────────────────┐
+            │          DIVER MANAGEMENT          │
+            ├────────────────────────────────────┤
+            │  1) Add Diver                      │
+            │  2) Display All Divers             │
+            │  3) Update Diver                   │
+            │  4) Delete Diver                   │
+            │  5) Find Diver by ID               │
+            ├────────────────────────────────────┤
+            │  0) Back to Main Menu              │
+            └────────────────────────────────────┘
+        """.trimIndent())
+
+        val option = readMenuOption(5)
+
+        when (option) {
             1 -> addDiver()
             2 -> displayDiver()
             3 -> updateDiver()
             4 -> deleteDiver()
             5 -> findDiverById()
-            6 -> searchDiversByName()
-            7 -> filterDiversByCertification()
-            8 -> filterDiversByPreviousDives()
-            9 -> displayDiverStatistics()
-            10 -> addDive()
-            11 -> displayDives()
-            12 -> updateDive()
-            13 -> deleteDive()
-            14 -> findDiveById()
-            15 -> assignDiverToDive()
-            16 -> removeDiverFromDive()
-            17 -> displayDiversByDive()
-            18 -> displayDivesByDiver()
-            19 -> archiveDive()
-            20 -> displayDiveAnalytics()
-            21 -> save()
-            22 -> load()
-            23 -> saveXML()
-            24 -> loadXML()
-            25 -> saveDives()
-            26 -> loadDives()
-            27 -> saveDiverDives()
-            28 -> loadDiverDives()
-            29 -> saveDivesXML()
-            30 -> loadDivesXML()
-            31 -> saveRelationshipsXML()
-            32 -> loadRelationshipsXML()
-
-            0 -> logger.info { "Scuba Dive Log App Exiting" }
         }
-    } while (input != 0)
+    } while (option != 0)
+}
+
+fun diveMenu() {
+    do {
+        println("""
+            ┌────────────────────────────────────┐
+            │          DIVE MANAGEMENT           │
+            ├────────────────────────────────────┤
+            │  1) Add Dive                       │
+            │  2) Display All Dives              │
+            │  3) Update Dive                    │
+            │  4) Delete Dive                    │
+            │  5) Find Dive by ID                │
+            │  6) Archive Dive                   │
+            ├────────────────────────────────────┤
+            │  0) Back to Main Menu              │
+            └────────────────────────────────────┘
+        """.trimIndent())
+
+        val option = readMenuOption(6)
+
+        when (option) {
+            1 -> addDive()
+            2 -> displayDives()
+            3 -> updateDive()
+            4 -> deleteDive()
+            5 -> findDiveById()
+            6 -> archiveDive()
+        }
+    } while (option != 0)
+}
+
+fun relationshipMenu() {
+    do {
+        println("""
+            ┌────────────────────────────────────┐
+            │      RELATIONSHIP MANAGEMENT       │
+            ├────────────────────────────────────┤
+            │  1) Assign Diver to Dive           │
+            │  2) Remove Diver from Dive         │
+            │  3) Display Divers by Dive         │
+            │  4) Display Dives by Diver         │
+            ├────────────────────────────────────┤
+            │  0) Back to Main Menu              │
+            └────────────────────────────────────┘
+        """.trimIndent())
+
+        val option = readMenuOption(4)
+
+        when (option) {
+            1 -> assignDiverToDive()
+            2 -> removeDiverFromDive()
+            3 -> displayDiversByDive()
+            4 -> displayDivesByDiver()
+        }
+    } while (option != 0)
+}
+
+fun searchMenu() {
+    do {
+        println("""
+            ┌────────────────────────────────────┐
+            │         SEARCH AND FILTER          │
+            ├────────────────────────────────────┤
+            │  1) Search Divers by Name          │
+            │  2) Filter by Certification        │
+            │  3) Filter by Previous Dives       │
+            ├────────────────────────────────────┤
+            │  0) Back to Main Menu              │
+            └────────────────────────────────────┘
+        """.trimIndent())
+
+        val option = readMenuOption(3)
+
+        when (option) {
+            1 -> searchDiversByName()
+            2 -> filterDiversByCertification()
+            3 -> filterDiversByPreviousDives()
+        }
+    } while (option != 0)
+}
+
+fun reportsMenu() {
+    do {
+        println("""
+            ┌────────────────────────────────────┐
+            │       REPORTS AND ANALYTICS        │
+            ├────────────────────────────────────┤
+            │  1) Display Diver Statistics       │
+            │  2) Display Dive Analytics         │
+            ├────────────────────────────────────┤
+            │  0) Back to Main Menu              │
+            └────────────────────────────────────┘
+        """.trimIndent())
+
+        val option = readMenuOption(2)
+
+        when (option) {
+            1 -> displayDiverStatistics()
+            2 -> displayDiveAnalytics()
+        }
+    } while (option != 0)
+}
+
+fun persistenceMenu() {
+    do {
+        println("""
+            ┌────────────────────────────────────┐
+            │            PERSISTENCE             │
+            ├────────────────────────────────────┤
+            │  1) Save Divers                    │
+            │  2) Load Divers                    │
+            │  3) Export Divers to XML           │
+            │  4) Import Divers from XML         │
+            │  5) Save Dives                     │
+            │  6) Load Dives                     │
+            │  7) Save Diver-Dive Relationships  │
+            │  8) Load Diver-Dive Relationships  │
+            │  9) Export Dives to XML            │
+            │ 10) Import Dives from XML          │
+            │ 11) Export Relationships to XML    │
+            │ 12) Import Relationships from XML  │
+            ├────────────────────────────────────┤
+            │  0) Back to Main Menu              │
+            └────────────────────────────────────┘
+        """.trimIndent())
+
+        val option = readMenuOption(12)
+
+        when (option) {
+            1 -> save()
+            2 -> load()
+            3 -> saveXML()
+            4 -> loadXML()
+            5 -> saveDives()
+            6 -> loadDives()
+            7 -> saveDiverDives()
+            8 -> loadDiverDives()
+            9 -> saveDivesXML()
+            10 -> loadDivesXML()
+            11 -> saveRelationshipsXML()
+            12 -> loadRelationshipsXML()
+        }
+    } while (option != 0)
 }
 
 fun addDiver(){
