@@ -3,6 +3,7 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import service.DiverService
 import service.LoggedDiveService
 import service.DiverDiveService
+import service.CombinedPersistenceService
 import model.Diver
 import model.LoggedDive
 import utils.readNextInt
@@ -20,11 +21,10 @@ import utils.readNextWaterTemperature
 
 private val logger = KotlinLogging.logger {}
 val diverService = DiverService(JSONSerializer(File("divers.json")))
-val xmlDiverService = DiverService(XMLSerializer(File("divers.xml")))
 val loggedDiveService = LoggedDiveService(JSONSerializer(File("dives.json")))
 val diverDiveService = DiverDiveService(diverService, loggedDiveService, JSONSerializer(File("diverdives.json")))
-val xmlLoggedDiveService = LoggedDiveService(XMLSerializer(File("dives.xml")))
-val xmlDiverDiveService = DiverDiveService(diverService, loggedDiveService, XMLSerializer(File("diverdives.xml")))
+val jsonPersistence = CombinedPersistenceService(diverService, loggedDiveService, diverDiveService, JSONSerializer(File("divers.json")), JSONSerializer(File("dives.json")), JSONSerializer(File("diverdives.json")))
+val xmlPersistence = CombinedPersistenceService(diverService, loggedDiveService, diverDiveService, XMLSerializer(File("divers.xml")), XMLSerializer(File("dives.xml")), XMLSerializer(File("diverdives.xml")))
 fun main(){
     logger.info { "Scuba Dive Log App Started" }
     runMenu()
@@ -215,38 +215,22 @@ fun persistenceMenu() {
             ┌────────────────────────────────────┐
             │            PERSISTENCE             │
             ├────────────────────────────────────┤
-            │  1) Save Divers                    │
-            │  2) Load Divers                    │
-            │  3) Export Divers to XML           │
-            │  4) Import Divers from XML         │
-            │  5) Save Dives                     │
-            │  6) Load Dives                     │
-            │  7) Save Diver-Dive Relationships  │
-            │  8) Load Diver-Dive Relationships  │
-            │  9) Export Dives to XML            │
-            │ 10) Import Dives from XML          │
-            │ 11) Export Relationships to XML    │
-            │ 12) Import Relationships from XML  │
+            │  1) Save All Data                  │
+            │  2) Load All Data                  │
+            │  3) Export All Data to XML         │
+            │  4) Import All Data from XML       │
             ├────────────────────────────────────┤
             │  0) Back to Main Menu              │
             └────────────────────────────────────┘
         """.trimIndent())
 
-        val option = readMenuOption(12)
+        val option = readMenuOption(4)
 
         when (option) {
-            1 -> save()
-            2 -> load()
-            3 -> saveXML()
-            4 -> loadXML()
-            5 -> saveDives()
-            6 -> loadDives()
-            7 -> saveDiverDives()
-            8 -> loadDiverDives()
-            9 -> saveDivesXML()
-            10 -> loadDivesXML()
-            11 -> saveRelationshipsXML()
-            12 -> loadRelationshipsXML()
+            1 -> runPersistence { jsonPersistence.saveAll() }
+            2 -> runPersistence { jsonPersistence.loadAll() }
+            3 -> runPersistence { xmlPersistence.saveAll() }
+            4 -> runPersistence { xmlPersistence.loadAll() }
         }
     } while (option != 0)
 }
@@ -361,32 +345,6 @@ fun runPersistence(action: () -> Unit) {
         println("Operation completed successfully.")
     } catch (e: Exception) {
         System.err.println("Error during persistence operation: $e")
-    }
-}
-
-fun save() {
-    runPersistence {
-        diverService.store()
-    }
-}
-
-fun load() {
-    runPersistence {
-        diverService.load()
-    }
-}
-
-fun saveXML() {
-    runPersistence {
-        xmlDiverService.replaceDivers(diverService.getDivers())
-        xmlDiverService.store()
-    }
-}
-
-fun loadXML() {
-    runPersistence {
-        xmlDiverService.load()
-        diverService.replaceDivers(xmlDiverService.getDivers())
     }
 }
 
@@ -672,61 +630,5 @@ fun displayDivesByDiver() {
                 printDive(dive)
             }
         }
-    }
-}
-
-fun saveDives() {
-    runPersistence {
-        loggedDiveService.store()
-    }
-}
-
-fun loadDives() {
-    runPersistence {
-        loggedDiveService.load()
-    }
-}
-
-fun saveDiverDives() {
-    runPersistence {
-        diverDiveService.store()
-    }
-}
-
-fun loadDiverDives() {
-    runPersistence {
-        diverDiveService.load()
-    }
-}
-
-fun saveDivesXML() {
-    runPersistence {
-        xmlLoggedDiveService.replaceDives(loggedDiveService.getDives())
-        xmlLoggedDiveService.store()
-    }
-}
-
-fun loadDivesXML() {
-    runPersistence {
-        xmlLoggedDiveService.load()
-        loggedDiveService.replaceDives(xmlLoggedDiveService.getDives())
-    }
-}
-
-fun saveRelationshipsXML() {
-    runPersistence {
-        xmlDiverDiveService.replaceRelationships(
-            diverDiveService.getRelationships()
-        )
-        xmlDiverDiveService.store()
-    }
-}
-
-fun loadRelationshipsXML() {
-    runPersistence {
-        xmlDiverDiveService.load()
-        diverDiveService.replaceRelationships(
-            xmlDiverDiveService.getRelationships()
-        )
     }
 }
