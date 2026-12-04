@@ -4,13 +4,11 @@ import model.LoggedDive
 import persistence.Serializer
 
 class LoggedDiveService (serializerType: Serializer) {
-    private var serializer: Serializer = serializerType
+    private val serializer: Serializer = serializerType
     private var diveList = ArrayList<LoggedDive>()
     private var lastId = 0
 
-    private fun getId(): Int {
-        return ++lastId
-    }
+    private fun getId(): Int = ++lastId
 
     fun addDive(dive: LoggedDive): Boolean {
         dive.diveId = getId()
@@ -18,17 +16,13 @@ class LoggedDiveService (serializerType: Serializer) {
         return diveList.add(dive)
     }
 
-    fun getDives(): List<LoggedDive> {
-        return diveList
-    }
+    fun getDives(): List<LoggedDive> =  diveList
 
-    fun findDiveById(id: Int): LoggedDive? {
-        return diveList.find { it.diveId == id }
-    }
+    fun findDiveById(id: Int)=
+        diveList.find { it.diveId == id }
 
-    fun deleteDive(id: Int): Boolean {
-        return diveList.removeIf { it.diveId == id }
-    }
+    fun deleteDive(id: Int) =
+        diveList.removeIf { it.diveId == id }
 
     fun updateDive(id: Int, updatedDive: LoggedDive): Boolean {
         val foundDive = findDiveById(id)
@@ -58,8 +52,7 @@ class LoggedDiveService (serializerType: Serializer) {
 
     fun load() {
         val array = serializer.read(Array<LoggedDive>::class.java)
-        diveList = array.toCollection(ArrayList())
-        updateLastId()
+        replaceDives(array.toList())
     }
 
     fun replaceDives(dives: List<LoggedDive>) {
@@ -67,17 +60,13 @@ class LoggedDiveService (serializerType: Serializer) {
         updateLastId()
     }
 
-    fun numberOfDives(): Int {
-        return diveList.size
-    }
+    fun numberOfDives() =  diveList.size
 
-    fun numberOfActiveDives(): Int {
-        return diveList.count { !it.isArchived }
-    }
+    fun numberOfActiveDives() =
+        diveList.count { !it.isArchived }
 
-    fun numberOfArchivedDives(): Int {
-        return diveList.count { it.isArchived }
-    }
+    fun numberOfArchivedDives() =
+        diveList.count { it.isArchived }
 
     fun archiveDive(id: Int): Boolean {
         val dive = findDiveById(id)
@@ -90,27 +79,22 @@ class LoggedDiveService (serializerType: Serializer) {
         return false
     }
 
-    fun averageDiveDepth(): Double {
-        return if (diveList.isEmpty()) 0.0
-        else diveList.map { it.maxDepth }.average()
-    }
+    private fun averageDiveValue(selector: (LoggedDive) -> Double) =
+        if (diveList.isEmpty()) 0.0
+        else diveList.map(selector).average()
 
-    fun maximumDiveDepth(): Double {
-        return diveList.maxOfOrNull { it.maxDepth } ?: 0.0
-    }
+    fun averageDiveDepth() =
+        averageDiveValue { it.maxDepth }
 
-    fun averageDiveDuration(): Double {
-        return if (diveList.isEmpty()) 0.0
-        else diveList.map { it.duration }.average()
-    }
+    fun maximumDiveDepth() =
+        diveList.maxOfOrNull { it.maxDepth } ?: 0.0
 
-    fun totalUnderwaterTime(): Int {
-        return diveList.sumOf { it.duration }
-    }
+    fun averageDiveDuration() =
+        averageDiveValue { it.duration.toDouble() }
 
-    fun averageWaterTemperature(): Double {
-        return if (diveList.isEmpty()) 0.0
-        else diveList.map { it.waterTemperature }.average()
-    }
+    fun totalUnderwaterTime() =
+        diveList.sumOf { it.duration }
 
+    fun averageWaterTemperature() =
+        averageDiveValue { it.waterTemperature }
 }

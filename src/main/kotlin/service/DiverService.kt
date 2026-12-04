@@ -4,7 +4,7 @@ import persistence.Serializer
 
 class DiverService(serializerType: Serializer) {
 
-    private var serializer: Serializer = serializerType
+    private val serializer: Serializer = serializerType
     private var diverList = ArrayList<Diver>()
     private var lastId = 0
     private fun getId(): Int = lastId++
@@ -14,21 +14,17 @@ class DiverService(serializerType: Serializer) {
         diverList.add(diver)
     }
 
-    fun getDivers(): List<Diver> {
-        return diverList
-    }
+    fun getDivers(): List<Diver> = diverList
 
-    fun findDiverById(id: Int): Diver? {
-        return diverList.find {it.diverId == id}
-    }
+    fun findDiverById(id: Int) =
+        diverList.find { it.diverId == id }
 
     private fun updateLastId() {
         lastId = (diverList.maxOfOrNull { it.diverId } ?: -1) + 1
     }
 
-    fun deleteDiver(id: Int): Boolean {
-        return diverList.removeIf { it.diverId == id }
-    }
+    fun deleteDiver(id: Int) =
+        diverList.removeIf { it.diverId == id }
 
     fun updateDiver(id: Int, updated: Diver): Boolean {
         val index = diverList.indexOfFirst { it.diverId == id }
@@ -42,8 +38,7 @@ class DiverService(serializerType: Serializer) {
 
     fun load() {
         val array = serializer.read(Array<Diver>::class.java)
-        diverList = array.toCollection(ArrayList())
-        updateLastId()
+        replaceDivers(array.toList())
     }
 
     fun store() {
@@ -55,37 +50,31 @@ class DiverService(serializerType: Serializer) {
         updateLastId()
     }
 
-    fun searchDiversByName(name: String): List<Diver> {
-        return diverList.filter {
+    fun searchDiversByName(name: String) =
+        diverList.filter {
             it.fullName.contains(name, ignoreCase = true)
         }
-    }
 
-    fun filterDiversByCertification(certification: String): List<Diver> {
-        return diverList.filter {
-            it.certification.equals(certification, ignoreCase = true)
+    private fun matchesCertification(diver: Diver, certification: String) =
+        diver.certification.equals(certification, ignoreCase = true)
+
+    fun filterDiversByCertification(certification: String) =
+        diverList.filter {
+            matchesCertification(it, certification)
         }
-    }
 
-    fun filterDiversByPreviousDives(minDives: Int): List<Diver> {
-        return diverList.filter {
+    fun filterDiversByPreviousDives(minDives: Int) =
+        diverList.filter {
             it.previousDives >= minDives
         }
-    }
 
-    fun numberOfDivers(): Int {
-        return diverList.size
-    }
+    fun numberOfDivers() = diverList.size
 
-    fun numberOfDiversByCertification(certification: String): Int {
-        return diverList.count {
-            it.certification.equals(certification, ignoreCase = true)
+    fun numberOfDiversByCertification(certification: String) =
+        diverList.count {
+            matchesCertification(it, certification)
         }
-    }
 
-    fun numberOfExperiencedDivers(): Int {
-        return diverList.count {
-            it.previousDives >= 100
-        }
-    }
+    fun numberOfExperiencedDivers() =
+        diverList.count { it.previousDives >= 100 }
 }

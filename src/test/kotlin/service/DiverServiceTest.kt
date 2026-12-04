@@ -47,16 +47,18 @@ class DiverServiceTest {
             XMLSerializer(File("test-populated-divers.xml"))
         )
 
-        populatedDiverService.addDiver(diver1)
-        populatedDiverService.addDiver(diver2)
-        populatedDiverService.addDiver(diver3)
-        populatedDiverService.addDiver(diver4)
+        listOf(diver1, diver2, diver3, diver4).forEach {
+            populatedDiverService.addDiver(it)
+        }
     }
 
     @AfterEach
     fun tearDown() {
         println("Test completed")
     }
+
+    private fun sampleUpdatedDiver() =
+        diver1.copy(fullName = "Updated Name")
 
     @Nested
     inner class AddDivers {
@@ -90,10 +92,10 @@ class DiverServiceTest {
 
         @Test
         fun `ensure diver ids remain unique after multiple inserts`() {
-            assertEquals(0, populatedDiverService.getDivers()[0].diverId)
-            assertEquals(1, populatedDiverService.getDivers()[1].diverId)
-            assertEquals(2, populatedDiverService.getDivers()[2].diverId)
-            assertEquals(3, populatedDiverService.getDivers()[3].diverId)
+            assertEquals(
+                listOf(0, 1, 2, 3),
+                populatedDiverService.getDivers().map { it.diverId }
+            )
 
             populatedDiverService.addDiver(diver5)
             assertEquals(4, populatedDiverService.getDivers()[4].diverId)
@@ -151,9 +153,10 @@ class DiverServiceTest {
         fun `deleting one diver does not remove other divers`() {
             populatedDiverService.deleteDiver(3)
 
-            assertTrue(populatedDiverService.getDivers().any { it.diverId == 0 })
-            assertTrue(populatedDiverService.getDivers().any { it.diverId == 1 })
-            assertTrue(populatedDiverService.getDivers().any { it.diverId == 2 })
+            assertEquals(
+                listOf(0, 1, 2),
+                populatedDiverService.getDivers().map { it.diverId }
+            )
         }
 
         @Test
@@ -166,25 +169,25 @@ class DiverServiceTest {
     inner class UpdateDivers {
         @Test
         fun `updating an existing diver returns true`() {
-            val updatedDiver = diver1.copy(fullName = "Updated Name")
+            val updatedDiver = sampleUpdatedDiver()
             assertTrue(populatedDiverService.updateDiver(0, updatedDiver))
         }
 
         @Test
         fun `updating a non-existent diver returns false`() {
-            val updatedDiver = diver1.copy(fullName = "Updated Name")
+            val updatedDiver = sampleUpdatedDiver()
             assertFalse(populatedDiverService.updateDiver(99, updatedDiver))
         }
 
         @Test
         fun `updating a diver in an empty service returns false`() {
-            val updatedDiver = diver1.copy(fullName = "Updated Name")
+            val updatedDiver = sampleUpdatedDiver()
             assertFalse(emptyDiverService.updateDiver(0, updatedDiver))
         }
 
         @Test
         fun `updating a diver changes its details`() {
-            val updatedDiver = diver1.copy(fullName = "Updated Name")
+            val updatedDiver = sampleUpdatedDiver()
             populatedDiverService.updateDiver(0, updatedDiver)
             val retrievedDiver = populatedDiverService.findDiverById(0)
             assertEquals("Updated Name", retrievedDiver?.fullName)
@@ -192,7 +195,7 @@ class DiverServiceTest {
 
         @Test
         fun `updating a diver does not change the number of divers`() {
-            val updatedDiver = diver1.copy(fullName = "Updated Name")
+            val updatedDiver = sampleUpdatedDiver()
             val sizeBefore = populatedDiverService.getDivers().size
             populatedDiverService.updateDiver(0, updatedDiver)
             assertEquals(sizeBefore, populatedDiverService.getDivers().size)

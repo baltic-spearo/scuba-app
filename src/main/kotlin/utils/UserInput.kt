@@ -3,6 +3,37 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.ResolverStyle
 
+private fun readValidatedText(prompt: String, errorMessage: String, validator: (String) -> Boolean): String {
+    while (true) {
+        print(prompt)
+        val value = readln().trim()
+
+        if (validator(value)) {
+            return value
+        }
+
+        println(errorMessage)
+    }
+}
+
+private fun isValidAlphabeticText(value: String) =
+    value.isNotEmpty() && value.all {
+        it.isLetter() || it.isWhitespace()
+    }
+
+private fun readValidatedDouble(prompt: String, errorMessage: String, validator: (Double) -> Boolean): Double {
+    while (true) {
+        print(prompt)
+        val value = readln().trim().toDoubleOrNull()
+
+        if (value != null && value.isFinite() && validator(value)) {
+            return value
+        }
+
+        println(errorMessage)
+    }
+}
+
 fun readNextInt(prompt: String = ""): Int {
     while (true) {
         print(prompt)
@@ -49,81 +80,38 @@ fun readNextDate(prompt: String = ""): LocalDate {
     }
 }
 
-fun readNextName(prompt: String = ""): String {
-    while (true) {
-        print(prompt)
-        val name = readln().trim()
-
-        if (name.isNotEmpty() && name.all { it.isLetter() || it.isWhitespace() }) {
-            return name
-        }
-
-        println("Please enter a valid name.")
+fun readNextName(prompt: String = "") =
+    readValidatedText(prompt, "Please enter a valid name.") {
+        isValidAlphabeticText(it)
     }
+
+fun readNextEmail(prompt: String = "") =
+    readValidatedText(prompt, "Please enter a valid email address.") {
+        it.matches(Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"))
 }
 
-fun readNextEmail(prompt: String = ""): String {
-    while (true) {
-        print(prompt)
-        val email = readln().trim()
-
-        if (email.matches(Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"))) {
-            return email
-        }
-
-        println("Please enter a valid email address.")
+fun readNextCertification(prompt: String = "") =
+    readValidatedText(prompt, "Please enter a valid certification.") {
+        isValidAlphabeticText(it)
     }
-}
 
-fun readNextCertification(prompt: String = ""): String {
-    while (true) {
-        print(prompt)
-        val certification = readln().trim()
-
-        if (certification.isNotEmpty() &&
-            certification.all { it.isLetter() || it.isWhitespace() }) {
-            return certification
-        }
-
-        println("Please enter a valid certification.")
+fun readNextRequiredText(prompt: String = "") =
+    readValidatedText(prompt, "This field cannot be empty.") {
+        it.isNotEmpty()
     }
-}
 
-fun readNextRequiredText(prompt: String = ""): String {
-    while (true) {
-        print(prompt)
-        val value = readln().trim()
-
-        if (value.isNotEmpty()) {
-            return value
-        }
-
-        println("This field cannot be empty.")
+fun readNextPositiveDouble(prompt: String = "") =
+    readValidatedDouble(
+        prompt,
+        "Please enter a valid number greater than 0."
+    ) {
+        it > 0
     }
-}
 
-fun readNextPositiveDouble(prompt: String = ""): Double {
-    while (true) {
-        print(prompt)
-        val value = readln().trim().toDoubleOrNull()
-
-        if (value != null && value.isFinite() && value > 0) {
-            return value
-        }
-
-        println("Please enter a valid number greater than 0.")
+fun readNextWaterTemperature(prompt: String = "") =
+    readValidatedDouble(
+        prompt,
+        "Please enter a temperature between -2 and 50°C."
+    ) {
+        it in -2.0..50.0
     }
-}
-
-fun readNextWaterTemperature(prompt: String = ""): Double {
-    while (true) {
-        print(prompt)
-        val value = readln().trim().toDoubleOrNull()
-
-        if (value != null && value.isFinite() && value in -2.0..50.0) {
-            return value
-        }
-
-        println("Please enter a temperature between -2 and 50°C.")
-    }
-}

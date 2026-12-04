@@ -11,22 +11,27 @@ class DiverDiveService(
 
     private var diverDiveList = ArrayList<DiverDive>()
 
-    fun addDiverToDive(diverId: Int, diveId: Int): Boolean {
-        if (diverService.findDiverById(diverId) == null) return false
-        if (loggedDiveService.findDiveById(diveId) == null) return false
+    private fun validRelationshipIds(diverId: Int, diveId: Int) =
+        diverService.findDiverById(diverId) != null &&
+                loggedDiveService.findDiveById(diveId) != null
 
-        if (diverDiveList.any {
-                it.diverId == diverId && it.diveId == diveId
-            }) return false
+    private fun relationshipExists(diverId: Int, diveId: Int) =
+        diverDiveList.any {
+            it.diverId == diverId && it.diveId == diveId
+        }
+
+    fun addDiverToDive(diverId: Int, diveId: Int): Boolean {
+        if (!validRelationshipIds(diverId, diveId)) return false
+
+        if (relationshipExists(diverId, diveId)) return false
 
         return diverDiveList.add(DiverDive(diverId, diveId))
     }
 
-    fun removeDiverFromDive(diverId: Int, diveId: Int): Boolean {
-        return diverDiveList.removeIf {
+    fun removeDiverFromDive(diverId: Int, diveId: Int) =
+            diverDiveList.removeIf {
             it.diverId == diverId && it.diveId == diveId
         }
-    }
 
     fun updateRelationship(diverId: Int, diveId: Int, newDiverId: Int, newDiveId: Int): Boolean {
         val index = diverDiveList.indexOfFirst {
@@ -35,38 +40,27 @@ class DiverDiveService(
 
         if (index == -1) return false
 
-        if (diverService.findDiverById(newDiverId) == null) return false
-        if (loggedDiveService.findDiveById(newDiveId) == null) return false
+        if (!validRelationshipIds(newDiverId, newDiveId)) return false
 
         if (diverId == newDiverId && diveId == newDiveId) return true
 
-        if (diverDiveList.any {
-                it.diverId == newDiverId && it.diveId == newDiveId
-            }) return false
+        if (relationshipExists(newDiverId, newDiveId)) return false
 
         diverDiveList[index] = DiverDive(newDiverId, newDiveId)
         return true
     }
 
-    fun removeRelationshipsByDiver(diverId: Int): Boolean {
-        return diverDiveList.removeIf {
-            it.diverId == diverId
-        }
-    }
+    fun removeRelationshipsByDiver(diverId: Int) =
+         diverDiveList.removeIf { it.diverId == diverId }
 
-    fun removeRelationshipsByDive(diveId: Int): Boolean {
-        return diverDiveList.removeIf {
-            it.diveId == diveId
-        }
-    }
+    fun removeRelationshipsByDive(diveId: Int) =
+        diverDiveList.removeIf { it.diveId == diveId }
 
-    fun getDivesByDiver(diverId: Int): List<DiverDive> {
-        return diverDiveList.filter { it.diverId == diverId }
-    }
+    fun getDivesByDiver(diverId: Int) =
+        diverDiveList.filter { it.diverId == diverId }
 
-    fun getDiversByDive(diveId: Int): List<DiverDive> {
-        return diverDiveList.filter { it.diveId == diveId }
-    }
+    fun getDiversByDive(diveId: Int) =
+        diverDiveList.filter { it.diveId == diveId }
 
     fun store() {
         serializer.write(diverDiveList)
@@ -76,8 +70,7 @@ class DiverDiveService(
         val array = serializer.read(Array<DiverDive>::class.java)
 
         val validRelationships = array.filter {
-            diverService.findDiverById(it.diverId) != null &&
-                    loggedDiveService.findDiveById(it.diveId) != null
+            validRelationshipIds(it.diverId, it.diveId)
         }.distinctBy { it.diverId to it.diveId }
 
         diverDiveList = ArrayList(validRelationships)
@@ -86,13 +79,11 @@ class DiverDiveService(
     fun replaceRelationships(relationships: List<DiverDive>) {
         diverDiveList = ArrayList()
 
-        for ((diverId, diveId) in relationships) {
-            addDiverToDive(diverId, diveId)
+        relationships.forEach {
+            addDiverToDive(it.diverId, it.diveId)
         }
     }
 
-    fun getRelationships(): List<DiverDive> {
-        return diverDiveList
-    }
+    fun getRelationships(): List<DiverDive> = diverDiveList
 
 }

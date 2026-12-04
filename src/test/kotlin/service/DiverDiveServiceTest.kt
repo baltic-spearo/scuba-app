@@ -87,8 +87,8 @@ class DiverDiveServiceTest {
             )
             loadedRelationships.load()
 
-            assertEquals(0, storingRelationships.getRelationships().size)
-            assertEquals(0, loadedRelationships.getRelationships().size)
+            assertTrue(storingRelationships.getRelationships().isEmpty())
+            assertTrue(loadedRelationships.getRelationships().isEmpty())
 
             file.delete()
         }
@@ -164,12 +164,8 @@ class DiverDiveServiceTest {
             )
             loadedRelationships.load()
 
-            assertEquals(0, storingRelationships.getRelationships().size)
-            assertEquals(0, loadedRelationships.getRelationships().size)
-            assertEquals(
-                storingRelationships.getRelationships().size,
-                loadedRelationships.getRelationships().size
-            )
+            assertTrue(storingRelationships.getRelationships().isEmpty())
+            assertTrue(loadedRelationships.getRelationships().isEmpty())
 
             file.delete()
         }
