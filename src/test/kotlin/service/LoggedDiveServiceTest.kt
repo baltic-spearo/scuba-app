@@ -269,4 +269,158 @@ class LoggedDiveServiceTest {
         }
     }
 
+    @Nested
+    inner class ArchiveDives {
+
+        @Test
+        fun `archiving an active dive returns true`() {
+            assertTrue(populatedDiveService.archiveDive(dive1.diveId))
+            assertTrue(dive1.isArchived)
+        }
+
+        @Test
+        fun `archiving an already archived dive returns false`() {
+            populatedDiveService.archiveDive(dive1.diveId)
+
+            assertFalse(populatedDiveService.archiveDive(dive1.diveId))
+        }
+
+        @Test
+        fun `archiving a non-existent dive returns false`() {
+            assertFalse(populatedDiveService.archiveDive(999))
+        }
+
+        @Test
+        fun `archiving a dive in an empty service returns false`() {
+            assertFalse(emptyDiveService.archiveDive(1))
+        }
+
+        @Test
+        fun `archiving a dive does not remove it`() {
+            populatedDiveService.archiveDive(dive1.diveId)
+
+            assertEquals(1, populatedDiveService.getDives().size)
+        }
+    }
+
+    @Nested
+    inner class CountDives {
+
+        @Test
+        fun `counting an empty dive collection returns zero`() {
+            assertEquals(0, emptyDiveService.numberOfDives())
+            assertEquals(0, emptyDiveService.numberOfActiveDives())
+            assertEquals(0, emptyDiveService.numberOfArchivedDives())
+        }
+
+        @Test
+        fun `counting all active dives returns correct values`() {
+            populatedDiveService.addDive(dive1.copy())
+
+            assertEquals(2, populatedDiveService.numberOfDives())
+            assertEquals(2, populatedDiveService.numberOfActiveDives())
+            assertEquals(0, populatedDiveService.numberOfArchivedDives())
+        }
+
+        @Test
+        fun `counting all archived dives returns correct values`() {
+            val dive2 = dive1.copy()
+            populatedDiveService.addDive(dive2)
+
+            populatedDiveService.archiveDive(dive1.diveId)
+            populatedDiveService.archiveDive(dive2.diveId)
+
+            assertEquals(2, populatedDiveService.numberOfDives())
+            assertEquals(0, populatedDiveService.numberOfActiveDives())
+            assertEquals(2, populatedDiveService.numberOfArchivedDives())
+        }
+
+        @Test
+        fun `counting mixed active and archived dives returns correct values`() {
+            populatedDiveService.addDive(dive1.copy())
+            populatedDiveService.archiveDive(dive1.diveId)
+
+            assertEquals(2, populatedDiveService.numberOfDives())
+            assertEquals(1, populatedDiveService.numberOfActiveDives())
+            assertEquals(1, populatedDiveService.numberOfArchivedDives())
+        }
+
+        @Test
+        fun `deleting a dive updates the counts correctly`() {
+            populatedDiveService.deleteDive(dive1.diveId)
+
+            assertEquals(0, populatedDiveService.numberOfDives())
+            assertEquals(0, populatedDiveService.numberOfActiveDives())
+            assertEquals(0, populatedDiveService.numberOfArchivedDives())
+        }
+    }
+
+    @Nested
+    inner class DiveAnalytics {
+
+        @Test
+        fun `analytics return zero for an empty collection`() {
+            assertEquals(0.0, emptyDiveService.averageDiveDepth())
+            assertEquals(0.0, emptyDiveService.maximumDiveDepth())
+            assertEquals(0.0, emptyDiveService.averageDiveDuration())
+            assertEquals(0, emptyDiveService.totalUnderwaterTime())
+            assertEquals(0.0, emptyDiveService.averageWaterTemperature())
+        }
+
+        @Test
+        fun `analytics return correct values for a single dive`() {
+            assertEquals(18.5, populatedDiveService.averageDiveDepth())
+            assertEquals(18.5, populatedDiveService.maximumDiveDepth())
+            assertEquals(45.0, populatedDiveService.averageDiveDuration())
+            assertEquals(45, populatedDiveService.totalUnderwaterTime())
+            assertEquals(22.0, populatedDiveService.averageWaterTemperature())
+        }
+
+        @Test
+        fun `analytics return correct values for multiple dives`() {
+            val dive2 = dive1.copy(
+                maxDepth = 25.5,
+                duration = 55,
+                waterTemperature = 18.0
+            )
+
+            populatedDiveService.addDive(dive2)
+
+            assertEquals(22.0, populatedDiveService.averageDiveDepth())
+            assertEquals(25.5, populatedDiveService.maximumDiveDepth())
+            assertEquals(50.0, populatedDiveService.averageDiveDuration())
+            assertEquals(100, populatedDiveService.totalUnderwaterTime())
+            assertEquals(20.0, populatedDiveService.averageWaterTemperature())
+        }
+
+        @Test
+        fun `analytics include archived dives`() {
+            populatedDiveService.archiveDive(dive1.diveId)
+
+            assertEquals(18.5, populatedDiveService.averageDiveDepth())
+            assertEquals(18.5, populatedDiveService.maximumDiveDepth())
+            assertEquals(45.0, populatedDiveService.averageDiveDuration())
+            assertEquals(45, populatedDiveService.totalUnderwaterTime())
+            assertEquals(22.0, populatedDiveService.averageWaterTemperature())
+        }
+
+        @Test
+        fun `analytics update correctly after deleting a dive`() {
+            val dive2 = dive1.copy(
+                maxDepth = 25.5,
+                duration = 55,
+                waterTemperature = 18.0
+            )
+
+            populatedDiveService.addDive(dive2)
+            populatedDiveService.deleteDive(dive1.diveId)
+
+            assertEquals(25.5, populatedDiveService.averageDiveDepth())
+            assertEquals(25.5, populatedDiveService.maximumDiveDepth())
+            assertEquals(55.0, populatedDiveService.averageDiveDuration())
+            assertEquals(55, populatedDiveService.totalUnderwaterTime())
+            assertEquals(18.0, populatedDiveService.averageWaterTemperature())
+        }
+    }
+
 }

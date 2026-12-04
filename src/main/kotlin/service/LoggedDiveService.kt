@@ -67,4 +67,50 @@ class LoggedDiveService (serializerType: Serializer) {
         updateLastId()
     }
 
+    fun numberOfDives(): Int {
+        return diveList.size
+    }
+
+    fun numberOfActiveDives(): Int {
+        return diveList.count { !it.isArchived }
+    }
+
+    fun numberOfArchivedDives(): Int {
+        return diveList.count { it.isArchived }
+    }
+
+    fun archiveDive(id: Int): Boolean {
+        val dive = findDiveById(id)
+
+        if (dive != null && !dive.isArchived) {
+            dive.isArchived = true
+            return true
+        }
+
+        return false
+    }
+
+    fun averageDiveDepth(): Double {
+        return if (diveList.isEmpty()) 0.0
+        else diveList.map { it.maxDepth }.average()
+    }
+
+    fun maximumDiveDepth(): Double {
+        return diveList.maxOfOrNull { it.maxDepth } ?: 0.0
+    }
+
+    fun averageDiveDuration(): Double {
+        return if (diveList.isEmpty()) 0.0
+        else diveList.map { it.duration }.average()
+    }
+
+    fun totalUnderwaterTime(): Int {
+        return diveList.sumOf { it.duration }
+    }
+
+    fun averageWaterTemperature(): Double {
+        return if (diveList.isEmpty()) 0.0
+        else diveList.map { it.waterTemperature }.average()
+    }
+
 }
