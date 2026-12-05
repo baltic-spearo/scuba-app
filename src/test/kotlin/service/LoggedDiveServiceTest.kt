@@ -425,4 +425,118 @@ class LoggedDiveServiceTest {
             assertEquals(18.0, populatedDiveService.averageWaterTemperature())
         }
     }
+
+    @Nested
+    inner class SearchByLocation {
+        @Test
+        fun `searching by location returns matching dives`() {
+            populatedDiveService.addDive(dive1.copy(location = "Malta"))
+
+            assertEquals(listOf(dive1), populatedDiveService.searchDivesByLocation("Blue Hole"))
+        }
+
+        @Test
+        fun `location search supports partial case insensitive matches`() {
+            assertEquals(listOf(dive1), populatedDiveService.searchDivesByLocation("blue"))
+        }
+
+        @Test
+        fun `searching for an unknown location returns no results`() {
+            assertTrue(populatedDiveService.searchDivesByLocation("Spain").isEmpty())
+        }
+
+        @Test
+        fun `location search on an empty collection returns no results`() {
+            assertTrue(emptyDiveService.searchDivesByLocation("Blue Hole").isEmpty())
+        }
+    }
+
+    @Nested
+    inner class FilterByDepth {
+        @Test
+        fun `filtering by depth returns deeper dives`() {
+            val dive2 = sampleSecondDive()
+            populatedDiveService.addDive(dive2)
+
+            assertEquals(listOf(dive2), populatedDiveService.filterDivesByDepth(20.0))
+        }
+
+        @Test
+        fun `depth filtering includes the exact minimum depth`() {
+            assertEquals(listOf(dive1), populatedDiveService.filterDivesByDepth(18.5))
+        }
+
+        @Test
+        fun `depth filtering returns no results when depth is too high`() {
+            assertTrue(populatedDiveService.filterDivesByDepth(50.0).isEmpty())
+        }
+
+        @Test
+        fun `depth filtering on an empty collection returns no results`() {
+            assertTrue(emptyDiveService.filterDivesByDepth(10.0).isEmpty())
+        }
+    }
+
+    @Nested
+    inner class FilterByType {
+        @Test
+        fun `filtering by dive type returns matching dives`() {
+            populatedDiveService.addDive(dive1.copy(diveType = "Technical"))
+
+            assertEquals(listOf(dive1), populatedDiveService.filterDivesByType("Recreational"))
+        }
+
+        @Test
+        fun `dive type filtering ignores case`() {
+            assertEquals(listOf(dive1), populatedDiveService.filterDivesByType("recreational"))
+        }
+
+        @Test
+        fun `filtering by an unknown dive type returns no results`() {
+            assertTrue(populatedDiveService.filterDivesByType("Wreck").isEmpty())
+        }
+
+        @Test
+        fun `dive type filtering on an empty collection returns no results`() {
+            assertTrue(emptyDiveService.filterDivesByType("Recreational").isEmpty())
+        }
+    }
+
+    @Nested
+    inner class FilterByStatus {
+        @Test
+        fun `filtering active dives excludes archived dives`() {
+            val dive2 = sampleSecondDive()
+            populatedDiveService.addDive(dive2)
+            populatedDiveService.archiveDive(dive1.diveId)
+
+            assertEquals(listOf(dive2), populatedDiveService.filterDivesByStatus(false))
+        }
+
+        @Test
+        fun `filtering archived dives excludes active dives`() {
+            populatedDiveService.addDive(sampleSecondDive())
+            populatedDiveService.archiveDive(dive1.diveId)
+
+            assertEquals(listOf(dive1), populatedDiveService.filterDivesByStatus(true))
+        }
+
+        @Test
+        fun `filtering archived dives returns empty when all dives are active`() {
+            assertTrue(populatedDiveService.filterDivesByStatus(true).isEmpty())
+        }
+
+        @Test
+        fun `filtering active dives returns empty when all dives are archived`() {
+            populatedDiveService.archiveDive(dive1.diveId)
+
+            assertTrue(populatedDiveService.filterDivesByStatus(false).isEmpty())
+        }
+
+        @Test
+        fun `status filtering on an empty collection returns no results`() {
+            assertTrue(emptyDiveService.filterDivesByStatus(true).isEmpty())
+            assertTrue(emptyDiveService.filterDivesByStatus(false).isEmpty())
+        }
+    }
 }
