@@ -34,9 +34,10 @@ jobs:
       # Runs the Gradle build task
       - name: Run the Gradle Build
         run: ./gradlew build -x test
-          # Builds a 'fat' jar file with the dependencies from Gradle
-               - name: Archive Jar with Dependencies
-               uses: actions/upload-artifact@v4.4.2
-               with:
-                 name: Jar with Dependencies
-                 path: build/libs
+
+      # Builds a 'fat' jar file with the dependencies from Gradle
+      - name: Archive Jar with Dependencies
+        uses: actions/upload-artifact@v4.4.2
+        with:
+          name: Jar with Dependencies
+          path: build/libs
