@@ -3,8 +3,12 @@ plugins {
     id("org.jetbrains.dokka") version "2.2.0"
     jacoco
     application
-    // Plugin for Ktlint
+    // Plugin for K tlint
     id("org.jlleitschuh.gradle.ktlint") version "14.0.1"
+    // Plugin for checking dependency updates
+    id("com.github.ben-manes.versions") version "0.66.0"
+    // Plugin for third-party dependency license reporting
+    id("com.github.jk1.dependency-license-report") version "3.1.5"
 }
 
 group = "ie.setu"
@@ -57,4 +61,13 @@ tasks.jar {
             .filter { it.name.endsWith("jar") }
             .map { zipTree(it) }
     })
+}
+
+tasks.register<JavaExec>("verifyExecutableJar") {
+    group = "verification"
+    description = "Verifies that the executable JAR runs successfully"
+
+    dependsOn(tasks.jar)
+    classpath = files(tasks.jar)
+    standardInput = "0\n".byteInputStream()
 }
