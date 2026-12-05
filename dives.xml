@@ -1,0 +1,26 @@
+<ArrayList>
+  <item>
+    <diveId>3</diveId>
+    <location>Blue Hole Malta</location>
+    <diveDate>2026-12-01</diveDate>
+    <maxDepth>30.0</maxDepth>
+    <duration>45</duration>
+    <waterTemperature>18.0</waterTemperature>
+    <visibility>20</visibility>
+    <diveType>Recreational</diveType>
+    <notes></notes>
+    <isArchived>true</isArchived>
+  </item>
+  <item>
+    <diveId>4</diveId>
+    <location>Malta</location>
+    <diveDate>2026-12-02</diveDate>
+    <maxDepth>20.0</maxDepth>
+    <duration>40</duration>
+    <waterTemperature>22.0</waterTemperature>
+    <visibility>15</visibility>
+    <diveType>Recreational</diveType>
+    <notes></notes>
+    <isArchived>false</isArchived>
+  </item>
+</ArrayList>

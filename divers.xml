@@ -1,0 +1,18 @@
+<ArrayList>
+  <item>
+    <diverId>0</diverId>
+    <fullName>John Smith</fullName>
+    <dob>1995-06-15</dob>
+    <email>john@example.com</email>
+    <certification>Open Water</certification>
+    <previousDives>50</previousDives>
+  </item>
+  <item>
+    <diverId>3</diverId>
+    <fullName>Jane Smith</fullName>
+    <dob>2000-09-12</dob>
+    <email>jane@example.com</email>
+    <certification>Advanced Open Water</certification>
+    <previousDives>120</previousDives>
+  </item>
+</ArrayList>
