@@ -232,16 +232,24 @@ fun searchMenu() {
         │  1) Search Divers by Name          │
         │  2) Filter by Certification        │
         │  3) Filter by Previous Dives       │
+        │  4) Search Dives by Location       │
+        │  5) Filter Dives by Depth          │
+        │  6) Filter Dives by Type           │
+        │  7) Filter Dives by Status         │
         ├────────────────────────────────────┤
         │  0) Back to Main Menu              │
         └────────────────────────────────────┘
         """.trimIndent(),
-        3,
+        7,
     ) { option ->
         when (option) {
             1 -> searchDiversByName()
             2 -> filterDiversByCertification()
             3 -> filterDiversByPreviousDives()
+            4 -> searchDivesByLocation()
+            5 -> filterDivesByDepth()
+            6 -> filterDivesByType()
+            7 -> filterDivesByStatus()
         }
     }
 }
@@ -435,6 +443,35 @@ fun filterDiversByPreviousDives() {
     displayResults(diverService.filterDiversByPreviousDives(minDives))
 }
 
+fun searchDivesByLocation() {
+    val location = readNextRequiredText("Enter Dive Location: ")
+
+    displayDiveResults(loggedDiveService.searchDivesByLocation(location))
+}
+
+fun filterDivesByDepth() {
+    val depth = readNextPositiveDouble("Enter Minimum Depth (metres): ")
+
+    displayDiveResults(loggedDiveService.filterDivesByDepth(depth))
+}
+
+fun filterDivesByType() {
+    val diveType = readNextRequiredText("Enter Dive Type: ")
+
+    displayDiveResults(loggedDiveService.filterDivesByType(diveType))
+}
+
+fun filterDivesByStatus() {
+    println("1) Active Dives")
+    println("2) Archived Dives")
+    println("0) Back")
+
+    when (readMenuOption(2)) {
+        1 -> displayDiveResults(loggedDiveService.filterDivesByStatus(false))
+        2 -> displayDiveResults(loggedDiveService.filterDivesByStatus(true))
+    }
+}
+
 fun displayDiverStatistics() {
     println("\n============ DIVER STATISTICS ============")
 
@@ -489,12 +526,17 @@ fun readDiveDetails(id: Int): LoggedDive {
 }
 
 fun displayDives() {
-    val dives = loggedDiveService.getDives()
+    displayDiveResults(loggedDiveService.getDives(), "ALL DIVES")
+}
 
+fun displayDiveResults(
+    dives: List<LoggedDive>,
+    title: String = "RESULTS",
+) {
     if (dives.isEmpty()) {
         println("No dives found.")
     } else {
-        println("\n============ ALL DIVES ============")
+        println("\n============ $title ============")
 
         dives.forEach {
             printDive(it)

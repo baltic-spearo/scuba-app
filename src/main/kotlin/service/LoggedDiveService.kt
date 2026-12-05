@@ -48,6 +48,38 @@ class LoggedDiveService(
     fun findDiveById(id: Int) = diveList.find { it.diveId == id }
 
     /**
+     * Searches dives by location, ignoring case.
+     *
+     * @param location The full or partial location to search for.
+     * @return A list of matching dives.
+     */
+    fun searchDivesByLocation(location: String) = diveList.filter { it.location.contains(location, ignoreCase = true) }
+
+    /**
+     * Filters dives by minimum depth.
+     *
+     * @param depth The minimum depth in metres.
+     * @return Dives at or above the specified depth.
+     */
+    fun filterDivesByDepth(depth: Double) = diveList.filter { it.maxDepth >= depth }
+
+    /**
+     * Filters dives by dive type, ignoring case.
+     *
+     * @param diveType The type of dive to find.
+     * @return A list of dives matching the specified type.
+     */
+    fun filterDivesByType(diveType: String) = diveList.filter { it.diveType.equals(diveType, ignoreCase = true) }
+
+    /**
+     * Filters dives by archived status.
+     *
+     * @param isArchived Whether to return archived or active dives.
+     * @return A list of dives matching the specified status.
+     */
+    fun filterDivesByStatus(isArchived: Boolean) = diveList.filter { it.isArchived == isArchived }
+
+    /**
      * Deletes a dive using its unique ID.
      *
      * @param id The ID of the dive to delete.
