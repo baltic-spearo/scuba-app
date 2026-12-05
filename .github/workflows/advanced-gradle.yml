@@ -1,0 +1,41 @@
+name: Advanced Gradle Tools
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  advanced-gradle:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '26'
+
+      - name: Check Dependency Updates
+        run: ./gradlew dependencyUpdates
+
+      - name: Generate Licence Report
+        run: ./gradlew generateLicenseReport
+
+      - name: Verify Executable JAR
+        run: ./gradlew verifyExecutableJar
+
+      - name: Archive Dependency Update Report
+        uses: actions/upload-artifact@v4.4.2
+        with:
+          name: Dependency Update Report
+          path: build/dependencyUpdates
+
+      - name: Archive Licence Report
+        uses: actions/upload-artifact@v4.4.2
+        with:
+          name: Dependency Licence Report
+          path: build/reports/dependency-license
